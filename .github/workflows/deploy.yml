@@ -17,6 +17,7 @@ env:
   VM_ID: "1902705"
   PROJETO: guiapro
   URL_SITE: https://guiapro.maltez.com.br
+  IP_SERVIDOR: 187.127.48.152
 
 jobs:
   verificar:
@@ -128,15 +129,24 @@ jobs:
           [[ "$code" =~ ^2 ]] || { echo "::error::A API da Hostinger recusou a atualização"; exit 1; }
       - name: Esperar a versão nova responder
         if: env.PULAR != '1'
+        env:
+          SAUDE_TOKEN: ${{ secrets.SAUDE_TOKEN }}
         run: |
-          # o app migra o banco antes de subir; até ~6 min de espera
+          # o app migra o banco antes de subir; até ~6 min de espera.
+          # Testa pelo Cloudflare e também direto no servidor (o Cloudflare pode barrar os robôs do GitHub).
+          host=$(echo "$URL_SITE" | sed -E 's#https?://##; s#/.*##')
+          caminho="/api/saude"; [ -n "$SAUDE_TOKEN" ] && caminho="/api/saude?token=$SAUDE_TOKEN"
           for i in $(seq 1 36); do
             sleep 10
-            corpo=$(curl -s --max-time 10 "$URL_SITE/api/saude" || true)
-            if echo "$corpo" | grep -q '"banco":"ok"'; then
-              echo "No ar: $corpo"; exit 0
-            fi
-            echo "aguardando ($i)…"
+            for via in cloudflare direto; do
+              extra=""; [ "$via" = direto ] && extra="--resolve $host:443:$IP_SERVIDOR"
+              resp=$(curl -s --max-time 10 $extra -w '\n%{http_code}' "https://$host$caminho" || true)
+              codigo=$(echo "$resp" | tail -n1); corpo=$(echo "$resp" | sed '$d')
+              if echo "$corpo" | grep -q '"banco":"ok"'; then
+                echo "No ar ($via): $corpo"; exit 0
+              fi
+              echo "aguardando ($i) $via: HTTP $codigo $(echo "$corpo" | tr -d '\n' | head -c 120)"
+            done
           done
           echo "::error::O site não respondeu com o banco ok em 6 minutos. Veja os logs do projeto guiapro no Gerenciador Docker da Hostinger."
           exit 1
