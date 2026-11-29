@@ -113,9 +113,9 @@ jobs:
           API_KEY: ${{ secrets.HOSTINGER_API_KEY }}
         run: |
           set -euo pipefail
-          existe=$(curl -sS -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $API_KEY" -H "Accept: application/json" \
-            "https://developers.hostinger.com/api/vps/v1/virtual-machines/$VM_ID/docker/$PROJETO")
-          if [ "$existe" = "404" ]; then
+          lista=$(curl -sS -H "Authorization: Bearer $API_KEY" -H "Accept: application/json" \
+            "https://developers.hostinger.com/api/vps/v1/virtual-machines/$VM_ID/docker")
+          if ! echo "$lista" | jq -e --arg p "$PROJETO" 'any(.[]; .name == $p)' >/dev/null; then
             echo "::notice::O projeto $PROJETO ainda não existe na VPS (primeira publicação): imagens prontas, nada a atualizar."
             echo "PULAR=1" >> "$GITHUB_ENV"; exit 0
           fi
