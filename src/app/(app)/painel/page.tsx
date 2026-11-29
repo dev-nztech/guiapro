@@ -16,14 +16,14 @@ import { botaoClasses } from "@/components/ui/button";
 
 function Card({ titulo, valor, href, tom }: { titulo: string; valor: number; href: string; tom: string }) {
   return (
-    <Link href={href} className="group flex min-h-32 flex-col justify-between gap-4 rounded-xl bg-surface p-5 shadow-sm transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-md">
+    <Link href={href} className="group flex min-h-32 flex-col justify-between gap-4 rounded-xl bg-surface p-5 shadow-sm transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-md sm:min-h-36">
       <div className="flex items-start justify-between gap-2">
         <span className="text-sm font-medium leading-snug text-text-muted">{titulo}</span>
-        <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${tom}`} aria-hidden>
+        <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${tom}`} aria-hidden>
           <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-px group-hover:-translate-y-px" />
         </span>
       </div>
-      <div className="text-[34px] font-bold leading-none tracking-[-0.02em] tabular-nums md:text-[40px]">{valor}</div>
+      <div className="text-[34px] font-bold leading-none tracking-[-0.02em] tabular-nums sm:text-[40px]">{valor}</div>
     </Link>
   );
 }
@@ -89,7 +89,7 @@ export default async function PainelPage() {
           <CalendarRange className="size-4" aria-hidden /> Planejamento semanal
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {ver("atrasadas") && <Card titulo="Atrasadas" valor={c.atrasadas} tom="bg-status-atrasada-bg text-status-atrasada-fg" href={`/entregas?status=pendentes&legalAte=${ontem}`} />}
         {ver("venceHoje") && <Card titulo="Vencem hoje" valor={c.venceHoje} tom="bg-status-pendente-bg text-status-pendente-fg" href={`/entregas?status=pendentes&legalDe=${hoje}&legalAte=${hoje}`} />}
         {ver("tecnicoVencido") && <Card titulo="Prazo técnico vencido" valor={c.tecnicoVencido} tom="bg-status-pendente-bg text-status-pendente-fg" href={`/entregas?status=pendentes&tecAte=${ontem}&legalDe=${hoje}`} />}
@@ -98,12 +98,12 @@ export default async function PainelPage() {
         {ver("dispensadasMes") && <Card titulo="Dispensadas no mês" valor={c.dispensadasMes} tom="bg-status-dispensada-bg text-status-dispensada-fg" href={`/entregas?status=dispensadas&entDe=${inicioMes}`} />}
       </div>
       {cartoesProprios.length > 0 && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {cartoesProprios.map((f) => <Card key={f.id} titulo={f.nome} valor={f.total} tom="bg-surface text-text" href={`/entregas?${f.consulta}`} />)}
         </div>
       )}
       {ver("pessoais") && ((passos && (passos.meus > 0 || passos.meusAtrasados > 0)) || solNovas > 0 || temCert) && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
           {solNovas > 0 && <Card titulo="Solicitações com resposta nova" valor={solNovas} tom="bg-status-atrasada-bg text-status-atrasada-fg" href="/solicitacoes?naoLidas=1" />}
           {passos && <Card titulo="Meus passos de processos" valor={passos.meus} tom="bg-surface text-text" href={`/processos?resp=${s.userId}`} />}
           {passos && <Card titulo="Passos atrasados" valor={passos.meusAtrasados} tom="bg-status-atrasada-bg text-status-atrasada-fg" href={`/processos?resp=${s.userId}`} />}
