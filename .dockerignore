@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env
+.env.*
+*.log
+tsconfig.tsbuildinfo
+arquivos
+backups
+replica/screens
+replica/clone-screens
+replica/diffs

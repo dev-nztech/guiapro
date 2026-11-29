@@ -1,0 +1,120 @@
+modulo,funcionalidade,prioridade,clone,nota
+Usuários e permissões,"Cadastro de usuários (nome, login, senha, ativo)",must,yes,
+Usuários e permissões,"Tipos de usuário (sócio, contador, gerente, analista, assistente, auxiliar)",must,yes,
+Usuários e permissões,"Permissões por módulo (≈20 itens: obrigações, empresas, processos, solicitações, AC Docs...)",must,yes,"níveis por módulo: demandas, prazos, obrigações, empresas, honorários, departamentos, usuários, configurações, processos, solicitações, AC Docs, relatórios"
+Usuários e permissões,Visibilidade das demandas (só as próprias / das empresas em que é responsável / todas),must,yes,
+Usuários e permissões,Permissão de alterar prazos técnicos / tempo previsto / ver honorários,must,yes,
+Usuários e permissões,Transferir responsabilidade em massa entre usuários,must,yes,por usuário e pela lista
+Usuários e permissões,"Filtros forçados por usuário (limitar a dptos, grupos ou tags)",should,yes,"restrição por departamento (com sub-departamentos), grupo de obrigações e tag; vale para entregas, empresas, painel e relatórios"
+Usuários e permissões,Dias e horários de acesso por usuário,should,yes,dias da semana e horário de acesso por usuário (horário de Brasília); fora da janela o login é recusado e registrado
+Usuários e permissões,Logs do usuário / último acesso e IP,should,yes,"aba Acessos e ações: logins, falhas, fora do horário, 2FA, troca de senha, cópia de permissões, com IP"
+Usuários e permissões,Replicar permissões para outro usuário,should,yes,copiar permissões e restrições de um usuário para outros
+Usuários e permissões,"E-mail de envio por usuário (SMTP próprio, Gmail OAuth, assinatura, CCO)",should,yes,"SMTP próprio por usuário (senha cifrada AES-256-GCM), assinatura e CCO; Gmail via senha de app (sem OAuth)"
+Usuários e permissões,Segurança em duas etapas (2FA),should,yes,"TOTP (Google Authenticator, Authy etc.) com QR code; o admin pode remover o 2FA de um usuário"
+Usuários e permissões,Meu perfil / trocar senha,should,yes,
+Departamentos,Cadastro de departamentos e responsável padrão,must,yes,
+Departamentos,Envio agendado por departamento,must,yes,horário fixo ou de hora em hora
+Departamentos,Gestores do departamento,must,yes,"veem demandas, processos e solicitações do departamento"
+Departamentos,Sub-departamentos,should,yes,departamento pai; filtros e restrições incluem os filhos
+Departamentos,Forçar envio dos documentos agendados,should,yes,botão Forçar envio por departamento (envia já a fila agendada)
+Departamentos,Replicar marcações de contatos e responsáveis entre empresas,should,yes,replicar responsáveis e contatos de uma empresa para outras
+Configurações gerais,Ao anexar arquivo: já entregue × só com protocolo,must,yes,
+Configurações gerais,Ao dar OK: manter responsável × trocar para quem deu baixa,must,yes,
+Configurações gerais,Opção padrão do 'Enviar por e-mail' na lista,must,yes,
+Configurações gerais,Modelos de e-mail (imediato e agendado) editáveis,must,yes,
+Configurações gerais,Remetente (From) configurável,must,yes,nome do remetente + responder-para em Configurações; conta SMTP no .env
+Configurações gerais,Lembretes de vencimento ao cliente,should,yes,lembrete X dias antes do vencimento para guias enviadas e não lidas (script lembrar-vencimentos)
+Configurações gerais,Regra do envelope 'lido' (todos os anexos × pelo menos um),should,yes,configuração: envelope lido quando algum anexo ou todos os anexos foram abertos
+Configurações gerais,Expediente padrão dos colaboradores,should,yes,"expediente padrão (início, fim, minutos) usado ao criar usuários"
+Configurações gerais,Responsáveis padrão por departamento em novas empresas,should,yes,responsáveis padrão pré-preenchidos em nova empresa + aplicar padrão às empresas existentes
+Configurações gerais,Logo do escritório (e-mails / portal),should,yes,logo no portal e no cabeçalho HTML dos e-mails
+Obrigações,"Cadastro com prazo por mês, regras de dia útil, competência, lembrete",must,yes,
+Obrigações,"Regimes tributários: tela de cadastro, inativar",must,yes,
+Obrigações,Alocar obrigação em várias empresas de uma vez,must,yes,
+Obrigações,Retroagir prazos (gerar competências passadas),must,yes,geração retroativa até 24 meses
+Obrigações,Obrigações anuais,must,yes,"atalho ""anual: só em <mês>"" e competência exibida como ""Ano AAAA"""
+Obrigações,Grupos de obrigações,should,yes,grupos de obrigações; filtro na lista de entregas e na restrição de usuários
+Obrigações,Relatório de empresas vinculadas à obrigação,should,yes,lista de empresas vinculadas na tela da obrigação
+Obrigações,"Tarefas agendadas (esporádicas, ex.: renovar certificado) com configuração em massa",should,yes,data própria por empresa para tarefas esporádicas; alocação em massa
+Empresas,"Cadastro básico, regime, grupo, honorário, código, ativa",must,yes,
+Empresas,Responsáveis por departamento,must,yes,
+Empresas,Contatos com e-mail que recebem guias,must,yes,
+Empresas,Contato recebe e-mails por departamento (não só sim/não),must,yes,
+Empresas,Importação por planilha CSV,must,yes,
+Empresas,Transferir responsabilidade em massa,must,yes,por usuário e pela lista
+Empresas,"Endereço completo, CEP, bairro, IE (várias/isenta), IM, NIRE, fones, site",must,yes,IE múltipla em texto
+Empresas,"Cliente desde / até, data de abertura, motivos de cancelamento",must,yes,
+Empresas,Tags da empresa (e filtros por tag em todo o sistema),should,yes,"filtros em empresas, entregas, alocação e solicitações"
+Empresas,"Arquivos anexos da empresa (contrato social, procurações)",should,yes,
+Empresas,Grupos de envio de obrigações (guias de dptos diferentes juntas),should,yes,envio unificado: guias de departamentos diferentes no mesmo e-mail
+Empresas,Logs do cadastro e das obrigações da empresa,should,yes,"histórico do cadastro, contatos e obrigações da empresa"
+Empresas,"Outros identificadores (CPF, CEI/CNO) e apelido",should,yes,"apelido, CPF do responsável e CEI/CNO; apelido entra na busca"
+Empresas,Desativar envio por e-mail para um cliente / block list,should,yes,bloquear envio por empresa + lista de e-mails bloqueados
+Empresas,Exclusão definitiva e lista de inativas,should,yes,"filtro por situação (ativas, inativas, todas) e exclusão definitiva para admin"
+Empresas,Consulta de CNPJ na Receita,should,yes,"consulta CNPJ (BrasilAPI) preenche razão social, endereço, regime etc."
+Empresas,Relatório de empresas cadastradas,should,yes,relatório de empresas com filtros e exportação CSV
+Lista de entregas,"Lista com status, filtros, ordenação, atrasada, multa",must,yes,
+Lista de entregas,"Baixa com protocolo, anexo, envio imediato/agendado/pré-agendado",must,yes,
+Lista de entregas,"Baixa e dispensa rápidas, dispensa em lote, voltar para pendente",must,yes,
+Lista de entregas,Histórico por demanda,must,yes,
+Lista de entregas,Alterar prazo (uma demanda),must,yes,
+Lista de entregas,Alterar prazos em massa,must,yes,
+Lista de entregas,Transferir responsabilidade pela lista,must,yes,
+Lista de entregas,Obrigação avulsa (gerar demanda fora da regra),must,yes,
+Lista de entregas,Justificar atraso (status Justificada),must,yes,
+Lista de entregas,Cancelar envio agendado / excluir documento,must,yes,
+Lista de entregas,Protocolo físico (impressão e relatório agrupado),should,yes,protocolo físico imprimível por empresa e relatório agrupado
+Lista de entregas,Planejamento semanal (relatório + e-mail automático),should,yes,tela imprimível + e-mail semanal automático (script planejamento-semanal) e botão Enviar o meu planejamento
+Lista de entregas,Filtros personalizados / removedores salvos,should,yes,filtros salvos por usuário na lista de entregas
+Lista de entregas,Guias enviadas e falhas de envio (consulta),should,yes,tela geral de envios com falhas e reenvio
+Lista de entregas,Envelope de leitura da guia pelo cliente,should,yes,links de leitura nos e-mails (/g/token) e no portal; ícone de envelope na lista
+Lista de entregas,Relatório com comentários / PDF,should,yes,"relatório com comentários, imprimível/PDF pelo navegador e CSV"
+Lista de entregas,Exportação Excel,should,yes,CSV que abre no Excel
+Painel de indicadores,Painel clássico (contadores por status/responsável/dpto),should,yes,
+Painel de indicadores,Painéis e indicadores personalizados,should,yes,painel personalizável: escolher cartões e adicionar indicadores próprios por filtro
+Gestão de processos,Matrizes de processo (modelos com passos),must,yes,
+Gestão de processos,Iniciar processo para uma empresa a partir da matriz,must,yes,
+Gestão de processos,"Passos com responsável, prazo e conclusão",must,yes,
+Gestão de processos,"Status: em andamento, concluído, suspenso, desistência",must,yes,
+Gestão de processos,"Gestor do processo, previsão de conclusão, dias corridos",must,yes,
+Gestão de processos,"Lista com filtros, ordenação e exportação",must,yes,
+Gestão de processos,Sub-matrizes e desdobramentos (ramificações),should,yes,sub-modelos dentro de um modelo (expandidos com ↳) e caminhos alternativos por decisão
+Gestão de processos,E-mails de follow-up ao cliente por passo (editáveis antes do envio),should,yes,e-mail do passo editável antes do envio ao concluir
+Gestão de processos,Passo 'pede autorização',should,yes,
+Gestão de processos,Anexos e cobrança de documentos no processo,should,yes,pedido de documentos no processo com link público de envio e situação por documento
+Gestão de processos,Processos recorrentes por empresa,should,yes,
+Gestão de processos,Comunicados por e-mail via processo,should,yes,"e-mail livre ao cliente a partir do processo, registrado no histórico"
+Gestão de processos,Transferir gestores e excluir em massa,should,yes,
+Solicitações,"Abrir, listar e filtrar solicitações (abertura, prazo, atualização, dpto)",must,yes,
+Solicitações,"Responsável principal, mudar departamento, finalizar e reabrir",must,yes,
+Solicitações,Comentários e anexos na solicitação,must,yes,
+Solicitações,Solicitações internas,must,yes,
+Solicitações,Iniciar processo a partir da solicitação,should,yes,
+Solicitações,"Alertas, silenciar notificações, comentários padronizados",should,yes,silenciar solicitação (sai do contador de não lidas) + respostas padrão
+Solicitações,Exportar Excel e avaliações das solicitações,should,yes,
+Portal do cliente (Área VIP),"Portal web do cliente: documentos/guias, calendário de vencimentos",should,yes,"documentos, calendário mensal (vencimentos, eventos do escritório, feriados) e próximos 15 dias"
+Portal do cliente (Área VIP),Cliente abre solicitações pelo portal (formulários flexíveis),should,yes,"formulários flexíveis (texto, número, data, lista, sim/não, obrigatório) escolhidos no portal"
+Portal do cliente (Área VIP),Cliente acompanha passos dos processos,should,yes,aba Processos no portal com os passos visíveis ao cliente
+Portal do cliente (Área VIP),Usuários do portal por contato da empresa,should,yes,
+Portal do cliente (Área VIP),"Comunicados para o portal (criar, inativar, registro de leitura)",should,yes,"publicação agendada, expiração, fixar, por empresa, contagem de leitura"
+Portal do cliente (Área VIP),NPS e avaliação das solicitações,should,yes,pesquisa NPS no portal a cada 90 dias + relatório NPS; avaliação 1 a 5 das solicitações
+Portal do cliente (Área VIP),Aplicativo Android/iOS com marca do escritório,could,skip,"app de loja exige contas Apple/Google; no lugar, o portal é instalável no celular (PWA, ""Adicionar à tela inicial"")"
+AC Docs (cobrança de documentos),Matrizes de cobrança de documentos ao cliente,should,yes,
+AC Docs (cobrança de documentos),"Cliente envia documentos por link; escritório valida, recusa ou dispensa",should,yes,
+AC Docs (cobrança de documentos),Lembretes automáticos de documentos pendentes,should,yes,npm run cobrar-documentos
+AC Docs (cobrança de documentos),"Painel por status (vencido, recebido, validado) e relatório CSV",should,yes,
+Método APLA (produtividade e lucratividade),Custo do colaborador e minutos úteis por dia,could,yes,
+Método APLA (produtividade e lucratividade),Análise de capacidade produtiva (tempo previsto × disponível),could,yes,
+Método APLA (produtividade e lucratividade),Análise de lucratividade por cliente (honorário × custo do tempo),could,yes,
+Método APLA (produtividade e lucratividade),Dashboard APLA,could,yes,
+Relatórios,Insights com filtros,should,yes,
+Relatórios,Performance por analista e por departamento,should,yes,
+Relatórios,Responsáveis por departamento nas empresas,should,yes,
+Relatórios,Exportar e-mails dos contatos (CSV),should,yes,
+AC Certifica / AC Notifica,Gestão de certificados digitais (vencimentos),could,yes,"cadastro, leitura de .cer, situação, avisos por e-mail em faixas configuráveis, painel, CSV"
+AC Certifica / AC Notifica,Envio de guias por WhatsApp,could,yes,WhatsApp Cloud API (Meta) pronta; envio real depende das credenciais no .env; sem elas usa o atalho wa.me
+Robô e-Contínuo,Robô de leitura de guias (PDF/OCR) e baixa automática,could,yes,"agente Windows (PowerShell) vigia a pasta e envia ao servidor; 39 templates padrão (guias, folha, contábil, fiscal, certidões) + templates do escritório; cada template ligado a obrigações com cópia local, e-mail, reenvio, sem demanda e antecipação de vencimento; consulta de documentos; OCR no servidor"
+Integrações e sistema,API com token,could,yes,"tokens com escopo, /api/v1 (empresas, obrigações, demandas, baixa, processos, certificados), limite 120/min"
+Integrações e sistema,"Integrações Jettax, Digisac, Contmatic",could,skip,dependem de terceiros
+Integrações e sistema,Tema claro/escuro (trocar estilo),could,yes,"alternância no topo, guardada em cookie; contraste AA"
+Integrações e sistema,Gerenciar armazenamento / backup,could,yes,"uso de disco e banco, órfãos, backup .sql e .zip sob demanda"

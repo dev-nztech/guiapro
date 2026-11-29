@@ -1,0 +1,22 @@
+# dependências e build
+node_modules
+.next
+*.tsbuildinfo
+next-env.d.ts
+
+# segredos: nenhum .env vai para o GitHub (só o modelo .env.example, sem valores)
+.env
+.env.*
+!.env.example
+
+# dados locais
+arquivos/
+backups/
+*.log
+
+# telas de referência do sistema original (não versionar)
+replica/screens/
+replica/clone-screens/
+replica/diffs/
+replica/.sync.md5
+replica/.dev.md5

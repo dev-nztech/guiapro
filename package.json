@@ -1,0 +1,55 @@
+{
+  "name": "prazos-entregas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/lib/*.test.ts",
+    "seed": "tsx --conditions=react-server scripts/seed.ts",
+    "gerar-demandas": "tsx --conditions=react-server scripts/gerar-demandas.ts",
+    "enviar-fila": "tsx --conditions=react-server scripts/enviar-fila.ts",
+    "gerar-processos": "tsx --conditions=react-server scripts/gerar-processos.ts",
+    "cobrar-documentos": "tsx --conditions=react-server scripts/cobrar-documentos.ts",
+    "avisar-certificados": "tsx --conditions=react-server scripts/avisar-certificados.ts",
+    "relatorio-certificados": "tsx --conditions=react-server scripts/relatorio-certificados.ts",
+    "lembrar-vencimentos": "tsx --conditions=react-server scripts/lembrar-vencimentos.ts",
+    "planejamento-semanal": "tsx --conditions=react-server scripts/planejamento-semanal.ts",
+    "robo-guias": "tsx --conditions=react-server scripts/robo-guias.ts",
+    "auth-secret": "tsx scripts/auth-secret.ts",
+    "backup": "tsx --conditions=react-server scripts/backup.ts",
+    "vigia": "tsx --conditions=react-server scripts/vigia.ts",
+    "audit": "npm audit --omit=dev",
+    "dev:webpack": "next dev",
+    "local": "next build && next start",
+    "migrar": "tsx --conditions=react-server scripts/migrar.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.2",
+    "lucide-react": "^0.500.0",
+    "mysql2": "^3.24.6",
+    "next": "^15.5.29",
+    "next-auth": "5.0.0-beta.32",
+    "nodemailer": "^10.6.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "tsx": "^4.20.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

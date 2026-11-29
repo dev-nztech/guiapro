@@ -1,0 +1,322 @@
+/* GuiaPro — tokens de design (marca NZ Tech: azul #0658AF, verde #5DB31F). Contraste AA conferido nos dois temas. */
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #F4F6FA;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F8FAFC;
+  --color-surface-hover: #EEF3FA;
+  --color-border: #E3E8EF;
+  --color-border-input: #8492A6;
+  --color-text: #0F172A;
+  --color-text-muted: #526075;
+  --color-sidebar: #0B1B33;
+  --color-sidebar-text: #E7EDF6;
+  --color-sidebar-muted: #9AA8BD;
+  --color-sidebar-active: #15325C;
+  --color-sidebar-border: #1A2E4D;
+  --color-accent: #0658AF;
+  --color-accent-hover: #054A94;
+  --color-accent-soft: #E6F0FB;
+  --color-on-accent: #FFFFFF;
+  --color-brand-green: #5DB31F;
+  --color-link: #0658AF;
+  --color-focus: #0658AF;
+  --color-success: #2F7D12;
+  --color-on-success: #FFFFFF;
+  --color-danger: #C0262D;
+  --color-on-danger: #FFFFFF;
+  --color-warning: #A84E06;
+  --color-status-pendente-bg: #FEF3C7;
+  --color-status-pendente-fg: #7A3E06;
+  --color-status-atrasada-bg: #FDE4E4;
+  --color-status-atrasada-fg: #9B1C1C;
+  --color-status-entregue-bg: #E3F5D6;
+  --color-status-entregue-fg: #245C0C;
+  --color-status-dispensada-bg: #EEF2F6;
+  --color-status-dispensada-fg: #475569;
+  --color-status-justificada-bg: #E3EDFB;
+  --color-status-justificada-fg: #0B4A93;
+  --color-multa: #C0262D;
+  --font-sans: Inter, ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 21px;
+  --text-xl: 28px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  /* cartões: sombra suave + contorno de 1px (todo "shadow-sm" vira cartão com borda) */
+  --shadow-sm: 0 0 0 1px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .05);
+  --shadow-md: 0 0 0 1px rgba(15, 23, 42, .05), 0 6px 16px rgba(15, 23, 42, .08);
+  --shadow-lg: 0 0 0 1px rgba(15, 23, 42, .05), 0 16px 40px rgba(15, 23, 42, .16);
+  --spacing: 4px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}
+
+:root {
+  --sidebar-width: 248px;
+  --sidebar-collapsed: 68px;
+  --topbar-height: 56px;
+  --content-max: 1480px;
+  --row-height: 56px;
+  --motion-fast: 120ms;
+  --motion-normal: 200ms;
+  --motion-ease: cubic-bezier(.2, .8, .2, 1);
+  --seta-select: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23526075'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E");
+  --visto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+}
+
+html { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; color: var(--color-text); background: var(--color-bg); font-feature-settings: "cv11", "ss01"; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Tema escuro (mesmos papéis, outros valores; contraste AA conferido) ---------- */
+html[data-tema="escuro"] {
+  color-scheme: dark;
+  --color-bg: #0A1120;
+  --color-surface: #111B2E;
+  --color-surface-alt: #0D1628;
+  --color-surface-hover: #18253D;
+  --color-border: #22314A;
+  --color-border-input: #6B7A92;
+  --color-text: #E6ECF5;
+  --color-text-muted: #A0AEC3;
+  --color-sidebar: #070E1B;
+  --color-sidebar-text: #E7EDF6;
+  --color-sidebar-muted: #8E9CB2;
+  --color-sidebar-active: #14284A;
+  --color-sidebar-border: #15223A;
+  --color-accent: #5DA2F0;
+  --color-accent-hover: #7DB5F5;
+  --color-accent-soft: #132B4D;
+  --color-on-accent: #06101F;
+  --color-link: #7DB5F5;
+  --color-focus: #7DB5F5;
+  --color-success: #7CCB4E;
+  --color-on-success: #06101F;
+  --color-danger: #F28B8B;
+  --color-on-danger: #06101F;
+  --color-warning: #EDB15C;
+  --color-status-pendente-bg: #3A2C0E;
+  --color-status-pendente-fg: #F7D58A;
+  --color-status-atrasada-bg: #3E1618;
+  --color-status-atrasada-fg: #F8B4B4;
+  --color-status-entregue-bg: #16301A;
+  --color-status-entregue-fg: #A9E28C;
+  --color-status-dispensada-bg: #1E2A3E;
+  --color-status-dispensada-fg: #BAC6D6;
+  --color-status-justificada-bg: #132B4D;
+  --color-status-justificada-fg: #A9CBF5;
+  --color-multa: #F28B8B;
+  --seta-select: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23A0AEC3'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E");
+  --visto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2306101F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-md: 0 0 0 1px rgba(255, 255, 255, .06), 0 6px 16px rgba(0, 0, 0, .5);
+  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 40px rgba(0, 0, 0, .6);
+}
+html[data-tema="claro"] { color-scheme: light; }
+
+@layer base {
+  h1 { letter-spacing: -0.015em; }
+  h2 { letter-spacing: -0.01em; }
+  ::selection { background: var(--color-accent-soft); }
+
+  /* ---------- Campos: foco com anel azul suave ---------- */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  select, textarea {
+    transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):focus-visible,
+  select:focus-visible, textarea:focus-visible {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+
+  /* select com seta própria */
+  select:not([multiple]):not([size]) {
+    appearance: none;
+    background-image: var(--seta-select);
+    background-repeat: no-repeat;
+    background-position: right .55rem center;
+    background-size: 1.1rem;
+    padding-right: 2rem;
+  }
+
+  /* ---------- Interruptor deslizante: todo checkbox de sim/não (sem "value") ---------- */
+  input[type="checkbox"]:not([value]):not(.caixa) {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    border-radius: 999px;
+    background: var(--color-border-input);
+    cursor: pointer;
+    vertical-align: middle;
+    transition: background-color var(--motion-normal) var(--motion-ease);
+  }
+  input[type="checkbox"]:not([value]):not(.caixa)::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(1.25rem - 4px);
+    height: calc(1.25rem - 4px);
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .3);
+    transition: transform var(--motion-normal) var(--motion-ease);
+  }
+  input[type="checkbox"]:not([value]):not(.caixa):checked { background: var(--color-accent); }
+  input[type="checkbox"]:not([value]):not(.caixa):checked::before { transform: translateX(1rem); }
+  html[data-tema="escuro"] input[type="checkbox"]:not([value]):not(.caixa)::before { background: #E6ECF5; }
+  html[data-tema="escuro"] input[type="checkbox"]:not([value]):not(.caixa):checked::before { background: var(--color-on-accent); }
+
+  /* ---------- Caixa de seleção: itens de lista (com "value") e "selecionar todos" (.caixa) ---------- */
+  input[type="checkbox"]:is([value], .caixa) {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 1.5px solid var(--color-border-input);
+    border-radius: 5px;
+    background: var(--color-surface);
+    cursor: pointer;
+    vertical-align: middle;
+    transition: background-color var(--motion-fast), border-color var(--motion-fast);
+  }
+  input[type="checkbox"]:is([value], .caixa):checked {
+    background: var(--color-accent) var(--visto) center / 85% no-repeat;
+    border-color: var(--color-accent);
+  }
+
+  /* ---------- Rádio ---------- */
+  input[type="radio"] {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 1.5px solid var(--color-border-input);
+    border-radius: 999px;
+    background: var(--color-surface);
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  input[type="radio"]:checked { border: 5px solid var(--color-accent); }
+
+  input:is([type="checkbox"], [type="radio"]):disabled { opacity: .45; cursor: not-allowed; }
+  input:is([type="checkbox"], [type="radio"]):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+  /* ---------- Arquivo ---------- */
+  input[type="file"] { font-size: var(--text-sm); color: var(--color-text-muted); }
+  input[type="file"]::file-selector-button {
+    margin-right: .75rem;
+    height: 2.25rem;
+    padding: 0 .9rem;
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  input[type="file"]::file-selector-button:hover { background: var(--color-surface-hover); }
+
+  /* ---------- Tabelas ---------- */
+  thead th {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+  tbody tr { transition: background-color var(--motion-fast); }
+  tbody tr:hover { background: color-mix(in srgb, var(--color-surface-hover) 60%, transparent); }
+
+  /* ---------- Rolagem discreta ---------- */
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text-muted) 40%, transparent) transparent; }
+}
+
+/* ================= Celular e tablet ================= */
+
+/* Área com rolagem horizontal vira referência de posição: o texto "sr-only" (absoluto) de dentro
+   das tabelas não escapa mais e não cria rolagem lateral na página inteira. */
+.overflow-x-auto, .overflow-auto { position: relative; }
+
+/* Tabela larga dentro de um contêiner com rolagem: dica visual de que dá para arrastar para o lado. */
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to right, var(--color-surface) 30%, transparent) left / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--color-surface) 30%, transparent) right / 24px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(15 23 42 / .14), transparent) left / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(15 23 42 / .14), transparent) right / 10px 100% no-repeat scroll,
+    var(--color-surface);
+}
+
+@media (max-width: 767px) {
+  /* iOS dá zoom na página ao focar campo com fonte < 16px */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]),
+  select, textarea { font-size: 16px; }
+
+  /* toque: campos e botões com pelo menos 40px de altura */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select { min-height: 40px; }
+
+  /* Tabela rolável: cada coluna na largura do conteúdo (sem quebrar CNPJ, datas, status) e a página rola só a tabela */
+  .overflow-x-auto > table { width: max-content; min-width: 100%; }
+  .overflow-x-auto > table :is(th, td) { max-width: 75vw; }
+  .overflow-x-auto > table td { white-space: nowrap; }
+  .overflow-x-auto > table td:has(> p, > div, > ul) { white-space: normal; min-width: 12rem; }
+
+  /* Tabelas roláveis: a coluna que identifica a linha (1ª, ou a 2ª quando a 1ª é só a caixa de seleção)
+     fica fixa à esquerda enquanto o resto rola. */
+  .overflow-x-auto > table :is(th, td):first-child {
+    position: sticky; left: 0; z-index: 1; background: var(--color-surface);
+  }
+  .overflow-x-auto > table :is(th, td):first-child:has(> input[type="checkbox"], > label > input[type="checkbox"]) {
+    width: 2.75rem; min-width: 2.75rem; max-width: 2.75rem;
+  }
+  .overflow-x-auto > table :is(th, td):first-child:has(> input[type="checkbox"], > label > input[type="checkbox"]) + :is(th, td) {
+    position: sticky; left: 2.75rem; z-index: 1; background: var(--color-surface);
+    box-shadow: 6px 0 6px -6px rgb(15 23 42 / .25);
+  }
+  .overflow-x-auto > table :is(th, td):first-child:not(:has(> input[type="checkbox"], > label > input[type="checkbox"])) {
+    box-shadow: 6px 0 6px -6px rgb(15 23 42 / .25);
+    width: 44vw; min-width: 44vw; max-width: 44vw; white-space: normal;
+  }
+  /* coluna fixa não deve ser larguíssima: o nome quebra linha */
+  .overflow-x-auto > table :is(th, td):first-child:has(> input[type="checkbox"]) + :is(th, td) { width: 40vw; min-width: 40vw; max-width: 40vw; white-space: normal; }
+
+  /* Filtros de lista: no celular os campos extras ficam atrás do botão "Filtros" */
+  form[data-filtros="fechado"] [data-filtro-extra] { display: none !important; }
+  /* filtros (formulários GET) em duas colunas, campos ocupando a largura */
+  form[method="get"] .flex-wrap > label:has(> select, > input:not([type="checkbox"], [type="radio"])) { flex: 1 1 calc(50% - .75rem); min-width: 0; }
+
+  form[method="get"] .flex-wrap > label:has(input[type="search"]) { flex-basis: 100%; }
+  /* filtros montados direto no <form class="flex"> (sem rótulos) */
+  form[method="get"].flex:not(.flex-col) { flex-wrap: wrap; }
+  form[method="get"].flex:not(.flex-col) > :is(input, select) { flex: 1 1 calc(50% - .75rem); max-width: none; min-width: 0; }
+  form[method="get"].flex:not(.flex-col) > input[type="search"] { flex-basis: 100%; }
+
+  /* Cabeçalho de tela (título + botões): os botões descem para a linha de baixo em vez de espremer o título */
+  main .flex:has(> h1) { flex-wrap: wrap; row-gap: .75rem; }
+  main .flex:has(> h1) > .flex:not(.hidden) { flex-wrap: wrap; }
+
+  /* Diálogos e painéis laterais ocupam a tela toda */
+  dialog { max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
+}
+
+@media print {
+  html, body { background: #fff !important; }
+}

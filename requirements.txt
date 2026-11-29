@@ -1,0 +1,81 @@
+# =============================================================================
+#  GuiaPro — requisitos completos para rodar no servidor
+# =============================================================================
+#  O sistema é Node.js (não Python): este arquivo é o INVENTÁRIO de tudo o que
+#  precisa existir no servidor. Nada aqui é instalado com "pip".
+#   - Seção 1: no servidor Linux (host)
+#   - Seção 2: dentro da imagem Docker — instalado automaticamente pelo Dockerfile (apt-get)
+#   - Seção 3: bibliotecas JavaScript — instaladas pelo Dockerfile com "npm ci"
+#              a partir do package.json + package-lock.json (versões travadas no lock)
+#  Versões abaixo = as testadas em 28/11/2026.
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# 1. SERVIDOR (host Linux)
+# -----------------------------------------------------------------------------
+docker-engine >= 24.0                 # Docker Engine (docker.io ou docker-ce)
+docker-compose-plugin >= 2.20         # comando "docker compose" (v2)
+mysql-server == 8.0.x                 # se NÃO usar o contêiner "db": MySQL 8.0.16+ (CHECK constraints), utf8mb4
+proxy-reverso                         # nginx, Caddy ou Traefik com HTTPS na frente da porta 3000
+                                      #   (client_max_body_size >= 32m: guias e PDFs do e-Contínuo até 30 MB)
+ntp / systemd-timesyncd               # relógio do host sincronizado (os agendamentos dependem dele)
+# Recursos mínimos: 2 vCPU, 4 GB RAM (OCR usa CPU), disco para anexos + 14 dias de backup.
+
+
+# -----------------------------------------------------------------------------
+# 2. SISTEMA DENTRO DA IMAGEM (Debian 12 "bookworm", base node:22-bookworm-slim)
+#    Instalados pelo Dockerfile com apt-get; listados aqui para conferência.
+# -----------------------------------------------------------------------------
+nodejs == 22.x LTS                    # já vem na imagem base node:22-bookworm-slim (mínimo 20.6)
+npm >= 10                             # já vem com o Node
+tzdata                                # fuso America/Sao_Paulo (cron e datas de prazo)
+poppler-utils                         # pdftoppm — converte página de PDF escaneado em imagem para o OCR
+tesseract-ocr >= 5.3                  # OCR (leitura de guias escaneadas no e-Contínuo e no Leitor de guias)
+tesseract-ocr-por                     # dicionário/idioma português do Tesseract (OBRIGATÓRIO para o OCR)
+cron                                  # agendador das rotinas (contêiner "rotinas")
+util-linux                            # flock — impede duas cópias da mesma rotina ao mesmo tempo
+coreutils                             # timeout — tempo limite de cada rotina
+ca-certificates                       # HTTPS para SMTP (TLS), WhatsApp Cloud API e BrasilAPI
+tini                                  # init do contêiner (sinais e processos órfãos)
+bash                                  # scripts docker/*.sh (já vem no Debian)
+
+
+# -----------------------------------------------------------------------------
+# 3. BIBLIOTECAS JAVASCRIPT (npm) — package.json / package-lock.json
+# -----------------------------------------------------------------------------
+# 3.1 Produção (necessárias para o site e para as rotinas)
+next == 15.5.29                       # framework web (React no servidor), "next build" / "next start"
+react == 19.3.1                       # interface
+react-dom == 19.3.1                   # interface
+next-auth == 5.0.0-beta.29            # login (Auth.js v5, credenciais + 2FA)
+drizzle-orm == 0.44.7                 # acesso ao banco (consultas tipadas)
+mysql2 == 3.24.6                      # driver do MySQL
+nodemailer == 6.10.1                  # envio de e-mail (SMTP)
+bcryptjs == 3.0.3                     # hash de senhas
+zod == 3.25.76                        # validação de formulários e da API
+lucide-react == 0.500.0               # ícones
+server-only == 0.0.1                  # proteção: módulos que só rodam no servidor
+tsx == 4.23.15                        # executa os scripts das rotinas (cron) em TypeScript — PRECISA estar em produção
+
+# 3.2 Build (usadas no "npm run build" dentro do Dockerfile; o npm ci instala junto)
+typescript == 5.9.3
+tailwindcss == 4.3.5
+@tailwindcss/postcss == 4.3.5
+@types/node == 22.20.7
+@types/nodemailer == 6.4.24
+@types/react == 19.3.3
+@types/react-dom == 19.3.0
+
+
+# -----------------------------------------------------------------------------
+# 4. SERVIÇOS EXTERNOS (contas/credenciais, não são pacotes)
+# -----------------------------------------------------------------------------
+smtp                                  # obrigatório para qualquer e-mail (ex.: Microsoft 365 com SMTP AUTH liberado)
+whatsapp-cloud-api (Meta)             # opcional: envio de guias por WhatsApp (credenciais na tela Configurações > Integrações); saída HTTPS para graph.facebook.com
+brasilapi.com.br                      # consulta de CNPJ e feriados nacionais (sem credencial; precisa de saída HTTPS)
+
+# -----------------------------------------------------------------------------
+# 5. ESTAÇÃO WINDOWS DO ESCRITÓRIO (agente e-Contínuo) — fora do servidor
+# -----------------------------------------------------------------------------
+windows >= 10                         # com PowerShell 5.1 (já vem no Windows); nada a instalar

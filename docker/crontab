@@ -1,0 +1,23 @@
+# Agenda das rotinas do GuiaPro (formato /etc/cron.d — a 6ª coluna é o usuário).
+# Horários em America/Sao_Paulo (o contêiner roda com TZ e /etc/localtime de Brasília).
+# Cada linha chama o rodar-rotina.sh com: <rotina> <tempo limite em segundos>.
+# Este arquivo PRECISA terminar com uma linha em branco (exigência do cron).
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+MAILTO=""
+
+# m   h     dia mês sem  usuário  comando
+*     *     *   *   *    node     /app/docker/rodar-rotina.sh vigia 55
+30    0     *   *   *    node     /app/docker/rodar-rotina.sh gerar-demandas 3600
+0     1     *   *   *    node     /app/docker/rodar-rotina.sh gerar-processos 3600
+*/15  6-20  *   *   1-6  node     /app/docker/rodar-rotina.sh enviar-fila 840
+15    7     *   *   *    node     /app/docker/rodar-rotina.sh relatorio-certificados 1800
+30    7     *   *   *    node     /app/docker/rodar-rotina.sh avisar-certificados 1800
+0     8     *   *   *    node     /app/docker/rodar-rotina.sh cobrar-documentos 1800
+30    8     *   *   *    node     /app/docker/rodar-rotina.sh lembrar-vencimentos 1800
+0     7     *   *   1    node     /app/docker/rodar-rotina.sh planejamento-semanal 1800
+0     23    *   *   *    node     /app/docker/rodar-rotina.sh backup 7200
+
+# Opcional: robô de guias numa pasta montada no contêiner (defina ROBO_PASTA). Tire o # para ativar.
+#*/5  *     *   *   *    node     /app/docker/rodar-rotina.sh robo-guias 280
+
