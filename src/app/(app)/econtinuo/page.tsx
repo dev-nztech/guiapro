@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { asc, eq, isNull, or } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db, t } from "@/db";
+import { templatesDoEscritorio } from "@/lib/robo-documentos";
 import { exigirPermissao } from "@/data/sessao";
 import { botaoClasses } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
@@ -20,11 +21,7 @@ export default async function Econtinuo({ searchParams }: { searchParams: Promis
   const sit = sp.sit ?? "";
   const pagina = Math.max(1, Number(sp.p) || 1);
 
-  const tpls = await db
-    .select()
-    .from(t.roboTemplates)
-    .where(or(isNull(t.roboTemplates.escritorioId), eq(t.roboTemplates.escritorioId, s.escritorioId)))
-    .orderBy(asc(t.roboTemplates.categoria), asc(t.roboTemplates.descricao));
+  const tpls = (await templatesDoEscritorio(s.escritorioId)).sort((a, b) => a.categoria.localeCompare(b.categoria) || a.descricao.localeCompare(b.descricao, "pt-BR"));
   const cfgs = await db.select().from(t.roboTemplateConfig).where(eq(t.roboTemplateConfig.escritorioId, s.escritorioId));
   const rel = await db
     .select({ templateId: t.roboTemplateObrigacoes.templateId, nome: t.obrigacoes.nome })
@@ -80,6 +77,7 @@ export default async function Econtinuo({ searchParams }: { searchParams: Promis
                   <td className="p-3">
                     <Link href={`/econtinuo/${x.id}`} className="text-link hover:underline">[{x.categoria}] {x.descricao}</Link>
                     {x.escritorioId !== null && <span className="ml-2 rounded-pill bg-surface-alt px-2 py-0.5 text-[11px]">do escritório</span>}
+                    {x.personalizado && <span className="ml-2 rounded-pill bg-surface-alt px-2 py-0.5 text-[11px]">personalizado</span>}
                     {!x.ativo && <span className="ml-2 text-[11px] text-text-muted">(inativo)</span>}
                   </td>
                   <td className="p-3">{obs.length ? obs.map((o) => <div key={o}>{o}</div>) : <Link href={`/econtinuo/${x.id}`} className="text-danger hover:underline">Indefinida/Sem uso</Link>}</td>

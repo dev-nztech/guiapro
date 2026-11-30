@@ -3,6 +3,7 @@ import Link from "next/link";
 const ABAS = [
   { href: "/econtinuo", rotulo: "Configurar obrigações" },
   { href: "/econtinuo/documentos", rotulo: "Consulta documentos" },
+  { href: "/econtinuo/codigos", rotulo: "Códigos de clientes" },
   { href: "/econtinuo/agente", rotulo: "Instalar agente (Windows)" },
 ];
 

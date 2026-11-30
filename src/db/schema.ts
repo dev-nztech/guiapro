@@ -911,7 +911,7 @@ export const npsRespostas = mysqlTable("nps_respostas", {
 
 // ---------- 010: e-Contínuo ----------
 
-export interface RegrasTemplateDb { todas: string[]; alguma: string[]; nenhuma: string[] }
+export interface RegrasTemplateDb { todas: string[]; alguma: string[]; nenhuma: string[]; cabecalho?: string[]; cnpjEmissor?: string[]; minimo?: number }
 
 export const roboTemplates = mysqlTable("robo_templates", {
   id: id(),
@@ -940,6 +940,13 @@ export const roboTemplateConfig = mysqlTable(
     semDemanda: mysqlEnum("sem_demanda", ["ignora", "cria"]).notNull().default("ignora"),
     anteciparVencimento: boolean("antecipar_vencimento").notNull().default(false),
     mensagemAntecipado: varchar("mensagem_antecipado", { length: 255 }),
+    clienteModo: mysqlEnum("cliente_modo", ["automatico", "rotulo", "codigo"]).notNull().default("automatico"),
+    clienteRotulo: varchar("cliente_rotulo", { length: 120 }),
+    ignorarDocs: varchar("ignorar_docs", { length: 600 }),
+    conferirSempre: boolean("conferir_sempre").notNull().default(false),
+    regrasProprias: json("regras_proprias").$type<RegrasTemplateDb>(),
+    prioridadePropria: int("prioridade_propria"),
+    inativo: boolean("inativo").notNull().default(false),
     updatedAt: atualizadoEm(),
   },
   (x) => [primaryKey({ columns: [x.escritorioId, x.templateId] })],
@@ -951,7 +958,16 @@ export const roboTemplateObrigacoes = mysqlTable(
   (x) => [primaryKey({ columns: [x.escritorioId, x.templateId, x.obrigacaoId] })],
 );
 
-export const statusRoboDoc = ["processado", "ignorado", "sem_template", "sem_empresa", "sem_obrigacao", "sem_demanda", "erro"] as const;
+export const empresaCodigosDocumento = mysqlTable("empresa_codigos_documento", {
+  id: id(),
+  escritorioId: fk("escritorio_id").notNull(),
+  empresaId: fk("empresa_id").notNull(),
+  codigo: varchar("codigo", { length: 40 }).notNull(),
+  descricao: varchar("descricao", { length: 120 }),
+  createdAt: criadoEm(),
+});
+
+export const statusRoboDoc = ["processado", "ignorado", "sem_template", "sem_empresa", "sem_obrigacao", "sem_demanda", "conferir", "erro"] as const;
 
 export const roboDocumentos = mysqlTable("robo_documentos", {
   id: id(),

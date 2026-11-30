@@ -7,8 +7,8 @@ import { AbasEcontinuo } from "../abas";
 
 export const metadata = { title: "e-Contínuo: consulta documentos" };
 const dataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
-const ROTULO: Record<string, string> = { processado: "Processado", ignorado: "Ignorado", sem_template: "Não reconhecido", sem_empresa: "Sem empresa", sem_obrigacao: "Sem obrigação", sem_demanda: "Sem demanda", erro: "Erro" };
-const COR: Record<string, string> = { processado: "text-success", erro: "text-danger", sem_template: "text-danger" };
+const ROTULO: Record<string, string> = { processado: "Processado", ignorado: "Ignorado", sem_template: "Não reconhecido", sem_empresa: "Sem empresa", sem_obrigacao: "Sem obrigação", sem_demanda: "Sem demanda", conferir: "Conferir cliente", erro: "Erro" };
+const COR: Record<string, string> = { processado: "text-success", erro: "text-danger", sem_template: "text-danger", conferir: "text-warning", sem_empresa: "text-warning" };
 
 export default async function Documentos({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const s = await exigirPermissao((p) => p.configuracoes);

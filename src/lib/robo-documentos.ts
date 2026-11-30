@@ -5,11 +5,11 @@ import { createHash } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import { db, t } from "@/db";
 import { statusAberto } from "@/data/demandas";
-import { lerDadosGuia } from "./guia-leitor";
 import { baixarLeitura, enviarAnexoAgora, lerTextoPdf, registrarLeitura, type Envio } from "./leitor-servico";
 import { anteriorDiaUtil, ehDiaUtil } from "./prazos";
 import { sessaoDoRobo } from "./robo-guias";
-import { identificarTemplate, lerCpfs, lerPeriodo, limparRegras, montarCaminho } from "./robo-templates";
+import { decidirCliente, documentosNoTexto, codigosDepoisDoRotulo, type RegraCliente, type ResultadoCliente } from "./robo-cliente";
+import { datasDoDocumento, escolherTemplate, limparRegras, montarCaminho } from "./robo-templates";
 
 export interface RespostaRobo {
   id: number;
@@ -25,11 +25,67 @@ export interface RespostaRobo {
 
 /** Templates do sistema + os criados pelo escritório, só os ativos. */
 export async function templatesAtivos(escritorioId: number) {
+  const ts = await templatesDoEscritorio(escritorioId);
+  return ts.filter((x) => x.ativo);
+}
+
+/**
+ * Templates do sistema e do escritório como valem para o escritório: nos do sistema, a personalização
+ * (regras, prioridade, ligado/desligado) guardada em robo_template_config substitui o padrão.
+ */
+export async function templatesDoEscritorio(escritorioId: number, id?: number) {
+  const c = t.roboTemplateConfig;
   const ts = await db
-    .select()
+    .select({ tpl: t.roboTemplates, regrasProprias: c.regrasProprias, prioridadePropria: c.prioridadePropria, inativo: c.inativo })
     .from(t.roboTemplates)
-    .where(and(eq(t.roboTemplates.ativo, true), or(isNull(t.roboTemplates.escritorioId), eq(t.roboTemplates.escritorioId, escritorioId))));
-  return ts.map((x) => ({ ...x, regras: limparRegras(x.regras) }));
+    .leftJoin(c, and(eq(c.templateId, t.roboTemplates.id), eq(c.escritorioId, escritorioId)))
+    .where(and(or(isNull(t.roboTemplates.escritorioId), eq(t.roboTemplates.escritorioId, escritorioId)), id ? eq(t.roboTemplates.id, id) : undefined));
+  return ts.map(({ tpl, regrasProprias, prioridadePropria, inativo }) => {
+    const sistema = tpl.escritorioId === null;
+    const personalizado = sistema && (regrasProprias !== null || prioridadePropria !== null);
+    return {
+      ...tpl,
+      sistema,
+      personalizado,
+      ativo: sistema ? !inativo : tpl.ativo,
+      prioridade: sistema ? (prioridadePropria ?? tpl.prioridade) : tpl.prioridade,
+      regras: limparRegras(sistema ? (regrasProprias ?? tpl.regras) : tpl.regras),
+      regrasPadrao: limparRegras(tpl.regras),
+      prioridadePadrao: tpl.prioridade,
+    };
+  });
+}
+
+/** Regra de identificação do cliente do template (a do escritório; sem configuração = automático). */
+export function regraCliente(cfg: { clienteModo?: string | null; clienteRotulo?: string | null; ignorarDocs?: string | null } | undefined, tpl: { regras: { cnpjEmissor: string[] } }): RegraCliente {
+  const modo = cfg?.clienteModo === "rotulo" || cfg?.clienteModo === "codigo" ? cfg.clienteModo : "automatico";
+  const ignorar = (cfg?.ignorarDocs ?? "").split(/[\s,;]+/).map((x) => x.replace(/\D/g, "")).filter((x) => x.length === 11 || x.length === 14);
+  return { modo, rotulo: cfg?.clienteRotulo?.trim() || null, ignorar: [...new Set([...ignorar, ...tpl.regras.cnpjEmissor])] };
+}
+
+/** Busca no cadastro os CNPJs/CPFs e códigos do documento e decide o cliente (só "ok" sem nenhuma dúvida). */
+export async function identificarClienteDoc(escritorioId: number, texto: string, regra: RegraCliente): Promise<ResultadoCliente & { nomes: string[] }> {
+  const docs = documentosNoTexto(texto);
+  const codigos = regra.modo === "codigo" && regra.rotulo ? codigosDepoisDoRotulo(texto, regra.rotulo) : [];
+  const porDoc = new Map<string, number[]>();
+  const porCodigo = new Map<string, number[]>();
+  if (docs.length) {
+    const rs = await db.select({ id: t.empresas.id, doc: t.empresas.cnpjCpf }).from(t.empresas).where(and(eq(t.empresas.escritorioId, escritorioId), inArray(t.empresas.cnpjCpf, docs)));
+    for (const r of rs) porDoc.set(r.doc, [...(porDoc.get(r.doc) ?? []), r.id]);
+  }
+  if (codigos.length) {
+    const rs = await db.select({ id: t.empresaCodigosDocumento.empresaId, codigo: t.empresaCodigosDocumento.codigo }).from(t.empresaCodigosDocumento).where(and(eq(t.empresaCodigosDocumento.escritorioId, escritorioId), inArray(t.empresaCodigosDocumento.codigo, codigos)));
+    for (const r of rs) porCodigo.set(r.codigo, [...(porCodigo.get(r.codigo) ?? []), r.id]);
+  }
+  const res = decidirCliente(regra, texto, { porDoc, porCodigo });
+  const nomes = res.candidatos.length ? (await db.select({ id: t.empresas.id, nome: t.empresas.razaoSocial }).from(t.empresas).where(and(eq(t.empresas.escritorioId, escritorioId), inArray(t.empresas.id, res.candidatos)))).map((x) => x.nome) : [];
+  return { ...res, nomes };
+}
+
+/** Categorias em uso nos templates (do sistema e do escritório). Não há cadastro à parte: a categoria nasce com o template. */
+export async function categoriasTemplates(escritorioId: number): Promise<string[]> {
+  const rs = await db.selectDistinct({ c: t.roboTemplates.categoria }).from(t.roboTemplates).where(or(isNull(t.roboTemplates.escritorioId), eq(t.roboTemplates.escritorioId, escritorioId)));
+  return [...new Set(["OUTROS", ...rs.map((r) => r.c)])].sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
 
 const MENSAGEM_ANTECIPADO = "Atenção! Pagamento precisa ser antecipado!";
@@ -52,7 +108,9 @@ export async function processarDocumentoRobo(escritorioId: number, arquivo: File
 
   // 2) texto e template
   const { texto, obs } = await lerTextoPdf(buf);
-  const tpl = identificarTemplate(texto, await templatesAtivos(escritorioId));
+  const escolha = escolherTemplate(texto, await templatesAtivos(escritorioId));
+  if (escolha.empate.length) return resposta({ ...vazio, status: "conferir", mensagem: `Reconhecido por mais de um template com a mesma prioridade (${escolha.empate.map((x) => x.descricao).join(", ")}): ajuste as prioridades ou os termos. Nada foi feito.` });
+  const tpl = escolha.t;
   if (!tpl) return resposta({ ...vazio, status: "sem_template", mensagem: obs ?? "Documento não reconhecido por nenhum template." });
   const [cfg] = await db.select().from(t.roboTemplateConfig).where(and(eq(t.roboTemplateConfig.escritorioId, escritorioId), eq(t.roboTemplateConfig.templateId, tpl.id)));
   const obrigIds = (await db.select({ id: t.roboTemplateObrigacoes.obrigacaoId }).from(t.roboTemplateObrigacoes).where(and(eq(t.roboTemplateObrigacoes.escritorioId, escritorioId), eq(t.roboTemplateObrigacoes.templateId, tpl.id)))).map((x) => x.id);
@@ -66,22 +124,23 @@ export async function processarDocumentoRobo(escritorioId: number, arquivo: File
   const lido = await registrarLeitura(s, f, "robo", { texto, obs });
   if (lido.erro || !lido.id) return resposta({ ...vazio, ...tplInfo, status: "erro", mensagem: lido.erro ?? "Falha ao registrar." }, { templateId: tpl.id });
   const leituraId = lido.id;
-  let empresaId = lido.empresaId ?? null;
-  if (!empresaId) {
-    const cpfs = lerCpfs(texto);
-    if (cpfs.length) {
-      const achadas = await db.select({ id: t.empresas.id, doc: t.empresas.cnpjCpf }).from(t.empresas).where(and(eq(t.empresas.escritorioId, escritorioId), inArray(t.empresas.cnpjCpf, cpfs)));
-      empresaId = cpfs.map((c) => achadas.find((a) => a.doc === c)?.id).find(Boolean) ?? null;
-    }
-  }
-  const g = lerDadosGuia(texto);
-  // guias: competência/vencimento do leitor de guias; relatórios (balancete, folha...): o período do cabeçalho
-  const ehGuia = tpl.categoria === "GUIA";
-  const comp = ehGuia ? (g.competencia ?? lerPeriodo(texto)) : (lerPeriodo(texto) ?? g.competencia);
-  if (!ehGuia) g.vencimento = null;
-  await db.update(t.leiturasGuia).set({ tipoGuia: mininome.slice(0, 40), empresaId, competencia: comp }).where(eq(t.leiturasGuia.id, leituraId));
+  // Cliente: regra do template; qualquer dúvida para aqui e fica para uma pessoa conferir (nunca envia para o cliente errado)
+  const cli = await identificarClienteDoc(escritorioId, texto, regraCliente(cfg, tpl));
+  const empresaId = cli.situacao === "ok" ? cli.empresaId : null;
+  // competência e vencimento (com rótulo do template, se houver; sem achar, não adivinha)
+  const datas = datasDoDocumento(texto, tpl);
+  const g = { vencimento: datas.vencimento };
+  const comp = datas.competencia;
   const regBase = { templateId: tpl.id, leituraId, competencia: comp, vencimento: g.vencimento };
-  if (!empresaId) return resposta({ ...vazio, ...tplInfo, status: "sem_empresa", mensagem: "CNPJ/CPF do documento não está cadastrado. A guia ficou no Leitor de guias para conferir." }, regBase);
+  if (!empresaId || cfg?.conferirSempre || datas.problemas.length) {
+    // a leitura fica no Leitor de guias sem empresa nem demanda escolhidas: uma pessoa decide
+    const quem = cli.nomes.length ? ` Possíveis: ${cli.nomes.join(", ")}.` : "";
+    const motivo = !empresaId ? cli.motivo : datas.problemas.length ? `Cliente identificado (${cli.nomes[0] ?? "?"}), mas ${datas.problemas.join("; ")}.` : `Cliente identificado (${cli.nomes[0] ?? "?"}), mas o template está configurado para sempre conferir.`;
+    await db.update(t.leiturasGuia).set({ tipoGuia: mininome.slice(0, 40), empresaId: null, demandaId: null, competencia: comp, observacao: `e-Contínuo: ${motivo}${empresaId ? "" : quem}`.slice(0, 255) }).where(eq(t.leiturasGuia.id, leituraId));
+    const status = cli.situacao === "nao_encontrado" ? "sem_empresa" : "conferir";
+    return resposta({ ...vazio, ...tplInfo, status, mensagem: `${motivo}${empresaId ? "" : quem} Nada foi enviado; a guia ficou no Leitor de guias para conferir.` }, regBase);
+  }
+  await db.update(t.leiturasGuia).set({ tipoGuia: mininome.slice(0, 40), empresaId, competencia: comp, ...(lido.empresaId === empresaId ? {} : { demandaId: null }) }).where(eq(t.leiturasGuia.id, leituraId));
 
   const [emp] = await db.select({ nome: t.empresas.razaoSocial, cnpj: t.empresas.cnpjCpf, uf: t.empresas.uf, ibge: t.empresas.municipioIbge }).from(t.empresas).where(eq(t.empresas.id, empresaId));
 

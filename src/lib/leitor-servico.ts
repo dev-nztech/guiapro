@@ -60,9 +60,11 @@ export async function registrarLeitura(s: Sessao, f: File, origem: "manual" | "r
   let empresaId: number | null = null;
   if (g.cnpjs.length) {
     const achadas = await db.select({ id: t.empresas.id, doc: t.empresas.cnpjCpf }).from(t.empresas).where(and(eq(t.empresas.escritorioId, s.escritorioId), inArray(t.empresas.cnpjCpf, g.cnpjs)));
-    // a primeira na ordem do documento (o contribuinte vem antes de CNPJs de órgãos/bancos)
-    empresaId = g.cnpjs.map((c) => achadas.find((a) => a.doc === c)?.id).find(Boolean) ?? null;
-    if (!empresaId && !obs) obs = "CNPJ da guia não está cadastrado.";
+    // só escolhe sozinho se houver exatamente uma empresa cadastrada no documento: com duas, uma pessoa decide
+    const distintas = [...new Set(achadas.map((a) => a.id))];
+    empresaId = distintas.length === 1 ? distintas[0] : null;
+    if (distintas.length > 1 && !obs) obs = "O documento cita mais de uma empresa cadastrada: escolha a empresa à mão.";
+    if (!distintas.length && !obs) obs = "CNPJ da guia não está cadastrado.";
   } else if (!obs) obs = "Não encontrei CNPJ na guia.";
   let demandaId: number | null = null;
   if (empresaId) {

@@ -209,3 +209,28 @@ Não testado: o vigia executando um pedido de verdade (precisa do cron do servid
   Memória do `next dev` cresceu de 0,5 GB para 6 GB de heap na sessão: causa das telas que "não abrem".
 - `npm run dev` passa a usar Turbopack; `dev:webpack` mantém o antigo; `npm run local` = build + start (velocidade real).
 - middleware: manifesto, ícones e /marca fora da autenticação (antes, sem login, cada um renderizava a tela de login).
+
+## Rodada 019: e-Contínuo, reconhecimento e identificação do cliente (29/11/2026)
+
+- Causa do falso positivo (conta de energia reconhecida como outro template): termos casavam dentro de palavras
+  ("ISS" em "emissão", "DAS" em "todas"). Agora compara palavras inteiras, sem acento/pontuação; alternativas com `|`.
+- Regras novas por template: termos no cabeçalho (início da 1ª página = layout), CNPJ do emissor (+5 pontos, nunca é o
+  cliente) e pontos mínimos. "Testar um PDF" mostra pontos, termos casados e o que faltou em cada template.
+- "Aprender com PDF" (criar/alterar template): 1 a 5 exemplos; sugere frases fixas comuns a todos, CNPJ que se repete
+  (emissor), rótulos antes do CNPJ/CPF e de códigos; nomes de clientes cadastrados nunca viram termo; avisa conflito
+  com outros templates e sugere prioridade. Os PDFs não são guardados.
+- Cliente (robo-cliente.ts): modos automático, CNPJ/CPF depois de um rótulo, código depois de um rótulo (tabela
+  empresa_codigos_documento, aba "Códigos de clientes", código único por escritório). Só dá baixa/envia com exatamente
+  um cliente possível e nenhum outro cliente cadastrado no documento; senão status "conferir" (ou "sem_empresa") e
+  nada é enviado. Opção "sempre conferir" por template. Leitor de guias manual: com 2+ empresas no PDF não escolhe.
+- Migração 017. Testes: robo-cliente.test.ts + novos em robo-templates.test.ts (70 no total).
+- Categoria do template: lista com as categorias em uso + "Nova categoria…" (antes era datalist fixo que só mostrava
+  a opção igual ao texto digitado). Não há cadastro de categorias: a categoria nasce com o template.
+- Migração 018: templates do sistema podem ser personalizados pelo escritório (regras, prioridade, ligado/desligado em
+  robo_template_config; o padrão fica em robo_templates; "Restaurar padrão"). templatesDoEscritorio() aplica a
+  personalização em todo lugar (robô, teste, lista com selo "personalizado").
+- Precisão: assinatura do layout (até 60 frases fixas aprendidas dos exemplos, % mínimo, padrão 80%); empate de
+  templates na mesma prioridade = "conferir" (antes desempatava por pontos/id em silêncio); rótulos de competência e
+  vencimento por template (sem achar a data depois do rótulo = conferir, não adivinha); "Testar PDFs" em lote (até 20)
+  com template, margem para o 2º, cliente, datas e se o robô faria sozinho. Sem migração (tudo no JSON de regras).
+  74 testes.
