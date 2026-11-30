@@ -26,13 +26,13 @@ export default async function CodigosClientes({ searchParams }: { searchParams: 
       <section className="space-y-3 rounded-lg bg-surface p-5 shadow-sm">
         <div>
           <h2 className="font-semibold">Ligar um código a um cliente</h2>
-          <p className="text-sm text-text-muted">Para documentos em que o cliente aparece por um código e não pelo CNPJ/CPF: número da instalação (energia), RGI (água), inscrição municipal… Use nos templates com a forma de identificar &quot;Código do cliente depois de um rótulo&quot;. Cada código pertence a um só cliente.</p>
+          <p className="text-sm text-text-muted">Para documentos em que o cliente aparece por um código e não pelo CNPJ/CPF: número da instalação (conta de energia), RGI (conta de água), inscrição municipal… Funciona nos templates configurados com &quot;Código do cliente depois de um rótulo&quot;. Cada código pertence a um só cliente.</p>
         </div>
         <CodigoClienteForm empresas={empresas} />
       </section>
       <section className="rounded-lg bg-surface shadow-sm">
         <form method="get" className="flex flex-wrap items-end gap-3 border-b border-border p-4">
-          <label className="flex min-w-64 flex-1 flex-col gap-1 text-xs font-semibold">Localizar<input name="q" type="search" defaultValue={q} placeholder="Código, descrição ou cliente" className={inputClasses} /></label>
+          <label className="flex min-w-64 flex-1 flex-col gap-1.5 text-xs font-semibold">Localizar<input name="q" type="search" defaultValue={q} placeholder="Código, descrição ou cliente" className={inputClasses} /></label>
           <button type="submit" className={botaoClasses("secondary")}>Filtrar</button>
         </form>
         <div className="overflow-x-auto">

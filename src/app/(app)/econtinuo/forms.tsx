@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Select, Textarea, inputClasses } from "@/components/ui/field";
+import { AcaoAlinhada, Field, Input, Select, Textarea, inputClasses } from "@/components/ui/field";
 import { aprenderComPdf, salvarCodigoCliente, salvarConfigTemplate, salvarTemplate, testarDocumento, type Estado, type ResultadoAprender } from "./actions";
 
 function Msg({ e }: { e: Estado }) {
@@ -350,17 +350,20 @@ export function TestarDocumento() {
 export function CodigoClienteForm({ empresas }: { empresas: { id: number; nome: string; doc: string }[] }) {
   const [estado, acao, pend] = useActionState(salvarCodigoCliente, null);
   return (
-    <form action={acao} className="grid items-end gap-3 md:grid-cols-[2fr_1fr_1.5fr_auto]">
+    <form action={acao} className="space-y-2">
+      <div className="grid items-start gap-3 md:grid-cols-[2fr_1.3fr_1.5fr_auto]">
       <Field label="Cliente" htmlFor="empresaId">
         <Select id="empresaId" name="empresaId" required defaultValue="">
           <option value="" disabled>Escolha…</option>
           {empresas.map((e) => <option key={e.id} value={e.id}>{e.nome} · {fmtDoc(e.doc)}</option>)}
         </Select>
       </Field>
-      <Field label="Código" htmlFor="codigo" dica="Como aparece no documento"><Input id="codigo" name="codigo" required placeholder="Ex.: 0012345678" /></Field>
-      <Field label="Descrição" htmlFor="descricaoCod"><Input id="descricaoCod" name="descricao" placeholder="Ex.: Instalação CPFL - matriz" /></Field>
-      <Button type="submit" carregando={pend}>Ligar</Button>
-      <div className="md:col-span-4"><Msg e={estado} /></div>
+      <Field label="Código" htmlFor="codigo"><Input id="codigo" name="codigo" required placeholder="Como no documento, ex.: 0012345678" /></Field>
+      <Field label="Descrição (opcional)" htmlFor="descricaoCod"><Input id="descricaoCod" name="descricao" placeholder="Ex.: Instalação CPFL - matriz" /></Field>
+      <AcaoAlinhada><Button type="submit" carregando={pend}>Ligar</Button></AcaoAlinhada>
+      </div>
+      <p className="text-xs text-text-muted">Pontos, traços e zeros à esquerda não importam: 0012.345-6 e 123456 são o mesmo código.</p>
+      <Msg e={estado} />
     </form>
   );
 }
