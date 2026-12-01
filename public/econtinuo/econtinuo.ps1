@@ -48,12 +48,20 @@ function Mover-Para([string]$arquivo, [string]$subpasta) {
 }
 
 function Enviar([System.IO.FileInfo]$f) {
-  $conteudo = New-Object System.Net.Http.MultipartFormDataContent
-  $bytes = [System.IO.File]::ReadAllBytes($f.FullName)
-  $parte = New-Object System.Net.Http.ByteArrayContent(,$bytes)
-  $parte.Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::Parse("application/pdf")
-  $conteudo.Add($parte, "arquivo", $f.Name)
-  $conteudo.Add((New-Object System.Net.Http.StringContent($env:COMPUTERNAME)), "agente")
+  # Corpo multipart montado à mão: o MultipartFormDataContent do .NET escreve name=arquivo sem aspas
+  # (e filename*=), que o leitor de formulários do Node 22 recusa ("Envie multipart/form-data...").
+  $limite = "----eContinuo" + [Guid]::NewGuid().ToString("N")
+  $utf8 = New-Object System.Text.UTF8Encoding($false)
+  $nome = $f.Name -replace '["\r\n\\]', "_"
+  $agente = $env:COMPUTERNAME -replace '[\r\n]', ""
+  $inicio = "--$limite`r`nContent-Disposition: form-data; name=`"arquivo`"; filename=`"$nome`"`r`nContent-Type: application/pdf`r`n`r`n"
+  $fim = "`r`n--$limite`r`nContent-Disposition: form-data; name=`"agente`"`r`n`r`n$agente`r`n--$limite--`r`n"
+  $ms = New-Object System.IO.MemoryStream
+  foreach ($pedaco in @($utf8.GetBytes($inicio), [System.IO.File]::ReadAllBytes($f.FullName), $utf8.GetBytes($fim))) {
+    $ms.Write($pedaco, 0, $pedaco.Length)
+  }
+  $conteudo = New-Object System.Net.Http.ByteArrayContent(,$ms.ToArray())
+  $conteudo.Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::Parse("multipart/form-data; boundary=$limite")
   $r = $http.PostAsync("$servidor/api/v1/robo/documentos", $conteudo).Result
   $txt = $r.Content.ReadAsStringAsync().Result
   if (-not $r.IsSuccessStatusCode) { throw "HTTP $([int]$r.StatusCode): $txt" }
