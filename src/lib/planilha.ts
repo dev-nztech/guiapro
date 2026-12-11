@@ -238,7 +238,11 @@ function fluxoXls(buf: Buffer): Buffer {
 class LeitorPartes {
   private i = 0;
   private p = 0;
-  constructor(private partes: Buffer[]) {}
+  private partes: Buffer[];
+  // sem "constructor(private partes)": o teste do pipeline roda com node --experimental-strip-types, que não aceita
+  constructor(partes: Buffer[]) {
+    this.partes = partes;
+  }
   private ajustar() {
     while (this.i < this.partes.length && this.p >= this.partes[this.i].length) {
       this.i++;

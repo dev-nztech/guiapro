@@ -84,6 +84,11 @@ npm run seed         # dados iniciais
 - Server actions verificam sessão e permissão (`exigirSessao`, `exigirPermissao`, `s.perm.*`) e sempre filtram por
   `escritorioId` (multi-escritório; evitar IDOR).
 - Lógica pura e testável em `src/lib/*.ts` com teste `*.test.ts` ao lado.
+- **No pipeline os testes rodam com `node --experimental-strip-types`** (cópia de `src/lib` em `/tmp/t`), não com tsx.
+  Em `src/lib` não use o que esse modo não aceita: propriedade no construtor (`constructor(private x: T)`), `enum`,
+  `namespace`, `import x = require()`; importe tipos com `import type`. Arquivos de teste (fixtures) ficam em
+  `src/lib/fixtures/` e são abertos relativos ao arquivo: `new URL("./fixtures/x", import.meta.url)`, nunca
+  `process.cwd()`. Para conferir antes do push, rode o mesmo passo do `deploy.yml` ("Testes unitários").
 - Uploads: `validarArquivo` (assinatura do arquivo), limite de server action 31 MB (`next.config.ts`).
 
 ## e-Contínuo (o módulo mais recente)

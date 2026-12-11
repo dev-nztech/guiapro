@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { ErroPlanilha, lerPlanilha, tipoPlanilha } from "./planilha";
 
 // planilhas fictícias geradas pelo Excel (mesmo conteúdo nas duas)
-const fixture = (n: string) => new Uint8Array(readFileSync(join(process.cwd(), "src", "lib", "fixtures", n)));
+// relativo a este arquivo (o pipeline roda os testes numa cópia em /tmp/t)
+const fixture = (n: string) => new Uint8Array(readFileSync(new URL(`./fixtures/${n}`, import.meta.url)));
 
 for (const arq of ["planilha-teste.xlsx", "planilha-teste.xls"]) {
   test(`lê ${arq}`, () => {

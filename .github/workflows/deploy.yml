@@ -43,7 +43,7 @@ jobs:
         run: npx tsc --noEmit -p .
       - name: Testes unitários
         run: |
-          mkdir -p /tmp/t && cp src/lib/*.ts /tmp/t/
+          mkdir -p /tmp/t && cp src/lib/*.ts /tmp/t/ && cp -r src/lib/fixtures /tmp/t/
           sed -i -E 's#from "\./([a-z0-9-]+)"#from "./\1.ts"#g' /tmp/t/*.ts
           cd /tmp/t && node --experimental-strip-types --test *.test.ts
       - name: Vulnerabilidades em dependências de produção
