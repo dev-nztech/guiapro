@@ -21,6 +21,7 @@ async function empresaDoEscritorio(escritorioId: number, empresaId: number) {
 
 const contatoSchema = z.object({
   empresaId: z.coerce.number().int().positive(),
+  contatoId: z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number().int().positive().optional()),
   nome: z.string().trim().min(2, "Informe o nome").max(120),
   cargo: z.string().trim().max(80).optional(),
   telefone: z.string().trim().max(20).optional(),
@@ -30,7 +31,8 @@ const contatoSchema = z.object({
   recebeWhatsapp: z.preprocess((v) => v === "on", z.boolean()),
 });
 
-export async function adicionarContato(_p: EstadoContato, form: FormData): Promise<EstadoContato> {
+/** Inclui um contato ou, com contatoId, altera o existente (dados, recebimentos e departamentos). */
+export async function salvarContato(_p: EstadoContato, form: FormData): Promise<EstadoContato> {
   const s = await exigirPermissao((p) => p.empresas >= 2);
   const p = contatoSchema.safeParse(Object.fromEntries(form.entries()));
   if (!p.success) return { erros: Object.fromEntries(p.error.issues.map((i) => [String(i.path[0]), i.message])) };
@@ -43,22 +45,46 @@ export async function adicionarContato(_p: EstadoContato, form: FormData): Promi
   const validos = deptos.length
     ? (await db.select({ id: t.departamentos.id }).from(t.departamentos).where(and(inArray(t.departamentos.id, deptos), eq(t.departamentos.escritorioId, s.escritorioId)))).map((d) => d.id)
     : [];
-  await db.transaction(async (tx) => {
-    const [res] = await tx.insert(t.contatos).values({
-      empresaId: p.data.empresaId,
-      nome: p.data.nome,
-      cargo: p.data.cargo || null,
-      telefone: p.data.telefone || null,
-      email: p.data.email || null,
-      recebeGuias: p.data.recebeGuias,
-      whatsapp,
-      recebeWhatsapp: p.data.recebeWhatsapp,
+  const valores = {
+    nome: p.data.nome,
+    cargo: p.data.cargo || null,
+    telefone: p.data.telefone || null,
+    email: p.data.email || null,
+    recebeGuias: p.data.recebeGuias,
+    whatsapp,
+    recebeWhatsapp: p.data.recebeWhatsapp,
+  };
+  const { empresaId, contatoId: idEdicao } = p.data;
+  if (idEdicao) {
+    // o contato precisa ser desta empresa (que já foi conferida como do escritório)
+    const [atual] = await db.select().from(t.contatos).where(and(eq(t.contatos.id, idEdicao), eq(t.contatos.empresaId, empresaId)));
+    if (!atual) return { msg: "Contato não encontrado." };
+    const deptosAntes = (await db.select({ id: t.contatoDepartamentos.departamentoId }).from(t.contatoDepartamentos).where(eq(t.contatoDepartamentos.contatoId, idEdicao))).map((d) => d.id);
+    // sem e-mail não há login do portal: o acesso é bloqueado
+    const semPortal = atual.portalAtivo && !valores.email;
+    // histórico: o que mudou no contato (aparece como "Cadastro alterado" na empresa)
+    const rotulos: Record<keyof typeof valores, string> = { nome: "Nome", cargo: "Cargo", telefone: "Telefone", email: "E-mail", recebeGuias: "Recebe guias", whatsapp: "WhatsApp", recebeWhatsapp: "Recebe pelo WhatsApp" };
+    const campos = (Object.keys(rotulos) as (keyof typeof valores)[])
+      .filter((k) => String(atual[k] ?? "") !== String(valores[k] ?? ""))
+      .map((k) => ({ campo: `Contato ${valores.nome} · ${rotulos[k]}`, de: atual[k] ?? null, para: valores[k] ?? null }));
+    if ([...deptosAntes].sort().join() !== [...new Set(validos)].sort().join()) campos.push({ campo: `Contato ${valores.nome} · Departamentos`, de: "anteriores", para: "alterados" });
+    if (semPortal) campos.push({ campo: `Contato ${valores.nome} · Portal`, de: "liberado", para: "bloqueado (sem e-mail)" });
+    await db.transaction(async (tx) => {
+      await tx.update(t.contatos).set({ ...valores, ...(semPortal ? { portalAtivo: false } : {}) }).where(and(eq(t.contatos.id, idEdicao), eq(t.contatos.empresaId, empresaId)));
+      if (semPortal) await tx.delete(t.portalSessoes).where(eq(t.portalSessoes.contatoId, idEdicao));
+      await tx.delete(t.contatoDepartamentos).where(eq(t.contatoDepartamentos.contatoId, idEdicao));
+      if (validos.length) await tx.insert(t.contatoDepartamentos).values([...new Set(validos)].map((departamentoId) => ({ contatoId: idEdicao, departamentoId })));
+      if (campos.length) await tx.insert(t.empresaEventos).values({ empresaId, usuarioId: s.userId, acao: "alterada", detalhe: { campos } });
     });
-    const contatoId = (res as unknown as { insertId: number }).insertId;
-    if (validos.length) await tx.insert(t.contatoDepartamentos).values(validos.map((departamentoId) => ({ contatoId, departamentoId })));
-    await tx.insert(t.empresaEventos).values({ empresaId: p.data.empresaId, usuarioId: s.userId, acao: "contato_incluido", detalhe: { nome: p.data.nome } });
-  });
-  revalidatePath(`/empresas/${p.data.empresaId}`);
+  } else {
+    await db.transaction(async (tx) => {
+      const [res] = await tx.insert(t.contatos).values({ empresaId, ...valores });
+      const contatoId = (res as unknown as { insertId: number }).insertId;
+      if (validos.length) await tx.insert(t.contatoDepartamentos).values(validos.map((departamentoId) => ({ contatoId, departamentoId })));
+      await tx.insert(t.empresaEventos).values({ empresaId, usuarioId: s.userId, acao: "contato_incluido", detalhe: { nome: valores.nome } });
+    });
+  }
+  revalidatePath(`/empresas/${empresaId}`);
   return { ok: true };
 }
 

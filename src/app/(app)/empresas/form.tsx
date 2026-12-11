@@ -3,7 +3,8 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { salvarEmpresa } from "./actions";
 import { Button, botaoClasses } from "@/components/ui/button";
-import { Field, Input, Select } from "@/components/ui/field";
+import { Search } from "lucide-react";
+import { AcaoAlinhada, Field, Input, Select } from "@/components/ui/field";
 import { formatarDocumento } from "@/lib/formato";
 import { consultarCnpj } from "./cnpj-actions";
 
@@ -30,6 +31,7 @@ export interface EmpresaInicial {
   inscricaoEstadual?: string | null;
   ieIsenta?: boolean;
   inscricaoMunicipal?: string | null;
+  dataInscricaoMunicipal?: string | null;
   nire?: string | null;
   telefones?: string | null;
   website?: string | null;
@@ -55,9 +57,10 @@ interface Props {
   regimeObrigacoes: Record<number, number[]>;
   tagsDisponiveis: string[];
   verHonorarios: boolean;
+  grupos: string[];
 }
 
-export function EmpresaForm({ inicial, obrigacoes, departamentos, usuarios, regimes, regimeObrigacoes, tagsDisponiveis, verHonorarios }: Props) {
+export function EmpresaForm({ inicial, obrigacoes, departamentos, usuarios, regimes, regimeObrigacoes, tagsDisponiveis, verHonorarios, grupos }: Props) {
   const [estado, acao, salvando] = useActionState(salvarEmpresa, null);
   const [ativa, setAtiva] = useState(inicial.ativa);
   const [marcadas, setMarcadas] = useState<Set<number>>(new Set(inicial.obrigacaoIds));
@@ -82,7 +85,7 @@ export function EmpresaForm({ inicial, obrigacoes, departamentos, usuarios, regi
         <Field label="Apelido" htmlFor="apelido" dica="Como a equipe chama a empresa (entra na busca)">
           <Input id="apelido" name="apelido" defaultValue={inicial.apelido ?? ""} maxLength={100} />
         </Field>
-        <div className="flex items-end md:col-span-2"><ConsultaCnpj /></div>
+        <AcaoAlinhada className="self-start md:col-span-2"><ConsultaCnpj /></AcaoAlinhada>
         <Field label="Código interno" htmlFor="codigoInterno" erro={e.codigoInterno}>
           <Input id="codigoInterno" name="codigoInterno" type="number" min={1} defaultValue={inicial.codigoInterno ?? ""} />
         </Field>
@@ -92,8 +95,18 @@ export function EmpresaForm({ inicial, obrigacoes, departamentos, usuarios, regi
             {regimes.map((r) => <option key={r.id} value={r.id}>{r.nome}</option>)}
           </Select>
         </Field>
-        <Field label="Grupo" htmlFor="grupo">
-          <Input id="grupo" name="grupo" defaultValue={inicial.grupo} />
+        <Field
+          label="Grupo de empresas"
+          htmlFor="grupo"
+          erro={e.grupo}
+          dica={<Link href="/grupos#empresas" className="text-link hover:underline">Cadastrar grupos</Link>}
+        >
+          <Select id="grupo" name="grupo" defaultValue={inicial.grupo}>
+            {/* grupo antigo que não está no cadastro continua visível até ser trocado */}
+            {[...grupos, ...(grupos.some((g) => g.toLowerCase() === inicial.grupo.toLowerCase()) ? [] : [inicial.grupo])].map((g) => (
+              <option key={g} value={g}>{g}</option>
+            ))}
+          </Select>
         </Field>
         <Field label="Cidade" htmlFor="cidade">
           <Input id="cidade" name="cidade" defaultValue={inicial.cidade ?? ""} />
@@ -132,6 +145,7 @@ export function EmpresaForm({ inicial, obrigacoes, departamentos, usuarios, regi
         </Field>
         <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" name="ieIsenta" defaultChecked={inicial.ieIsenta} /> IE isenta</label>
         <Field label="Inscrição municipal" htmlFor="inscricaoMunicipal"><Input id="inscricaoMunicipal" name="inscricaoMunicipal" defaultValue={inicial.inscricaoMunicipal ?? ""} /></Field>
+        <Field label="Data da inscrição municipal" htmlFor="dataInscricaoMunicipal"><Input id="dataInscricaoMunicipal" name="dataInscricaoMunicipal" type="date" defaultValue={inicial.dataInscricaoMunicipal ?? ""} /></Field>
         <Field label="NIRE" htmlFor="nire"><Input id="nire" name="nire" defaultValue={inicial.nire ?? ""} /></Field>
         <Field label="CEI / CNO" htmlFor="ceiCno" dica="Obras e matrícula no INSS"><Input id="ceiCno" name="ceiCno" defaultValue={inicial.ceiCno ?? ""} maxLength={20} /></Field>
         <Field label="CPF do responsável legal" htmlFor="cpfResponsavel" erro={e.cpfResponsavel}><Input id="cpfResponsavel" name="cpfResponsavel" inputMode="numeric" defaultValue={inicial.cpfResponsavel ?? ""} /></Field>
@@ -186,9 +200,10 @@ export function EmpresaForm({ inicial, obrigacoes, departamentos, usuarios, regi
           <fieldset className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <legend className="sr-only">Obrigações</legend>
             {obrigacoes.map((o) => (
-              <label key={o.id} className="flex items-center gap-2 text-sm">
+              <label key={o.id} className="flex cursor-pointer items-center gap-2 py-0.5 text-sm">
                 <input
                   type="checkbox"
+                  className="interruptor"
                   name="obrigacoes"
                   value={o.id}
                   checked={marcadas.has(o.id)}
@@ -228,8 +243,7 @@ function ConsultaCnpj() {
     <div className="flex flex-wrap items-center gap-2">
       <Button
         type="button"
-        variante="secondary"
-        tamanho="sm"
+        variante="primary"
         carregando={pend}
         onClick={async () => {
           const doc = (document.getElementById("cnpjCpf") as HTMLInputElement | null)?.value ?? "";
@@ -242,7 +256,7 @@ function ConsultaCnpj() {
           setMsg({ ok: true, t: `Dados da Receita preenchidos nos campos vazios. Situação: ${r.situacao ?? "—"}.` });
         }}
       >
-        Buscar dados do CNPJ na Receita
+        <Search aria-hidden /> Buscar dados do CNPJ na Receita
       </Button>
       {msg && <span role={msg.ok ? "status" : "alert"} className={`text-xs ${msg.ok ? "text-success" : "text-danger"}`}>{msg.t}</span>}
     </div>

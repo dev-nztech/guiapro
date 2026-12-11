@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Check, RotateCcw, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { confirmarEnvio } from "@/components/ui/confirmacao";
 import { Field, Input, Textarea, inputClasses } from "@/components/ui/field";
 import {
   alterarStatus,
@@ -271,9 +272,7 @@ export function ExcluirAnexo({ id }: { id: number }) {
   return (
     <form
       action={acao}
-      onSubmit={(e) => {
-        if (!window.confirm("Excluir este arquivo?")) e.preventDefault();
-      }}
+      onSubmit={(e) => confirmarEnvio(e, { mensagem: "Excluir este arquivo do processo?", confirmar: "Excluir", perigo: true })}
     >
       <input type="hidden" name="id" value={id} />
       <Button type="submit" tamanho="sm" variante="ghost" carregando={pend} aria-label="Excluir arquivo"><Trash2 className="size-3" aria-hidden /></Button>

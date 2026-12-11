@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { confirmarClique, confirmarEnvio } from "@/components/ui/confirmacao";
 import { Field, Input, Textarea, inputClasses } from "@/components/ui/field";
 import { salvarComunicado, salvarEvento, type Estado } from "./actions";
 
@@ -47,7 +48,7 @@ export function ComunicadoForm({ c, empresas, hoje }: { c?: Comunicado; empresas
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" variante={c ? "secondary" : "primary"} carregando={pend} onClick={(e) => { (e.currentTarget.form!.elements.namedItem("excluir") as HTMLInputElement).value = ""; }}>{c ? "Salvar" : "Publicar"}</Button>
         {c && (
-          <Button type="submit" variante="ghost" formNoValidate onClick={(e) => { if (!window.confirm("Excluir este comunicado do portal?")) { e.preventDefault(); return; } (e.currentTarget.form!.elements.namedItem("excluir") as HTMLInputElement).value = "1"; }}>Excluir</Button>
+          <Button type="submit" variante="ghost" formNoValidate onClick={(e) => { const f = e.currentTarget.form!; confirmarClique(e, { mensagem: "Excluir este comunicado do portal?", confirmar: "Excluir", perigo: true }, () => { (f.elements.namedItem("excluir") as HTMLInputElement).value = "1"; }); }}>Excluir</Button>
         )}
         <Msg e={estado} />
       </div>
@@ -78,7 +79,7 @@ export function EventoForm({ empresas }: { empresas: Empresa[] }) {
 export function ExcluirEvento({ id }: { id: number }) {
   const [estado, acao, pend] = useActionState(salvarEvento, null);
   return (
-    <form action={acao} onSubmit={(e) => { if (!window.confirm("Excluir este evento?")) e.preventDefault(); }} className="inline-flex items-center gap-2">
+    <form action={acao} onSubmit={(e) => confirmarEnvio(e, { mensagem: "Excluir este evento?", confirmar: "Excluir", perigo: true })} className="inline-flex items-center gap-2">
       <input type="hidden" name="id" value={id} />
       <Button type="submit" variante="ghost" tamanho="sm" carregando={pend}>Excluir</Button>
       <Msg e={estado} />

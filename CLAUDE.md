@@ -47,7 +47,7 @@ npm run seed         # dados iniciais
   administrador, e registre: `INSERT INTO migracoes (nome) VALUES ('NNN_nome');`. Alternativa no terminal, só para
   aquela execução: definir `DATABASE_USER`/`DATABASE_PASSWORD` de um admin nas variáveis do terminal (elas têm
   prioridade sobre o `.env.local`) e rodar `npm run migrar`. Nunca grave senha em arquivo.
-- Migrações só **acrescentam** (não apagam dados). Última aplicada no local: **018_econtinuo_personalizar**.
+- Migrações só **acrescentam** (não apagam dados). Última aplicada no local: **020_empresa_grupos**.
 - No Workbench, **nunca leia a aba "SQL File 10"**.
 
 ## Produção
@@ -79,6 +79,8 @@ npm run seed         # dados iniciais
 - Textos de interface, comentários e nomes em português (sem acentos nos identificadores).
 - Componentes de UI em `src/components/ui/` (`Field`, `Input`, `Select`, `Textarea`, `Button`, `AcaoAlinhada` para
   alinhar botões com campos em grids — use `items-start`). Cores por tokens (`text-muted`, `bg-surface`...).
+- Confirmações: nunca `window.confirm`/`alert`; use `confirmar()`, `confirmarEnvio()` (onSubmit) ou `confirmarClique()` de
+  `src/components/ui/confirmacao.tsx` (janela montada no layout raiz; `perigo: true` para exclusões).
 - Server actions verificam sessão e permissão (`exigirSessao`, `exigirPermissao`, `s.perm.*`) e sempre filtram por
   `escritorioId` (multi-escritório; evitar IDOR).
 - Lógica pura e testável em `src/lib/*.ts` com teste `*.test.ts` ao lado.

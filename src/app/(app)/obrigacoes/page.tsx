@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, Plus } from "lucide-react";
+import { Building2, Layers, Plus, Upload } from "lucide-react";
 import { exigirPermissao } from "@/data/sessao";
 import { listarObrigacoes } from "@/data/obrigacoes";
 import { botaoClasses } from "@/components/ui/button";
@@ -8,7 +8,6 @@ import { inputClasses } from "@/components/ui/field";
 import type { RegraMes } from "@/lib/prazos";
 import { eq, sql } from "drizzle-orm";
 import { db, t } from "@/db";
-import { GruposObrigacoes } from "./grupos";
 
 const abrev = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 function resumo(r: RegraMes) {
@@ -33,7 +32,10 @@ export default async function ObrigacoesPage({ searchParams }: { searchParams: P
             <Link href="/obrigacoes/alocar" className={botaoClasses("secondary")}><Building2 className="size-4" aria-hidden /> Alocar em empresas</Link>
           )}
           {s.perm.obrigacoes >= 4 && (
-            <Link href="/obrigacoes/nova" className={botaoClasses("primary")}><Plus className="size-4" aria-hidden /> Nova obrigação</Link>
+            <>
+              <Link href="/obrigacoes/importar" className={botaoClasses("secondary")}><Upload className="size-4" aria-hidden /> Importar</Link>
+              <Link href="/obrigacoes/nova" className={botaoClasses("primary")}><Plus className="size-4" aria-hidden /> Nova obrigação</Link>
+            </>
           )}
         </div>
       </div>
@@ -46,13 +48,10 @@ export default async function ObrigacoesPage({ searchParams }: { searchParams: P
           </select>
         )}
         <button className={botaoClasses("primary")}>Filtrar</button>
+        {s.perm.obrigacoes >= 4 && (
+          <Link href="/grupos#obrigacoes" className={`${botaoClasses("ghost")} ml-auto`}><Layers className="size-4" aria-hidden /> Grupos de obrigações ({grupos.length})</Link>
+        )}
       </form>
-      {s.perm.obrigacoes >= 4 && (
-        <details className="rounded-lg bg-surface p-4 shadow-sm">
-          <summary className="cursor-pointer text-sm font-semibold">Grupos de obrigações ({grupos.length})</summary>
-          <div className="mt-3"><GruposObrigacoes grupos={grupos.map((g) => ({ ...g, n: Number(g.n) }))} /></div>
-        </details>
-      )}
       <div className="overflow-x-auto rounded-lg bg-surface shadow-sm">
         <table className="w-full text-sm">
           <thead className="border-b border-border text-left text-xs text-text-muted">

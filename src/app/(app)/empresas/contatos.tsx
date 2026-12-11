@@ -1,10 +1,11 @@
 "use client";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { confirmar } from "@/components/ui/confirmacao";
 import { Field, Input } from "@/components/ui/field";
 import { formatarTelefone } from "@/lib/telefone";
-import { adicionarContato, alternarRecebeGuias, alternarRecebeWhatsapp, bloquearPortal, liberarPortal, removerContato } from "./contatos-actions";
+import { alternarRecebeGuias, alternarRecebeWhatsapp, bloquearPortal, liberarPortal, removerContato, salvarContato } from "./contatos-actions";
 
 interface Contato {
   id: number;
@@ -16,6 +17,7 @@ interface Contato {
   whatsapp: string | null;
   recebeWhatsapp: boolean;
   departamentos: string[];
+  departamentoIds: number[];
   portalAtivo: boolean;
   portalUltimoAcesso: Date | null;
 }
@@ -38,8 +40,8 @@ function Portal({ empresaId, c }: { empresaId: number; c: Contato }) {
           type="button"
           disabled={pend}
           className="text-link hover:underline"
-          onClick={() => {
-            if (c.portalAtivo && !window.confirm("Gerar uma senha nova? A atual deixa de funcionar.")) return;
+          onClick={async () => {
+            if (c.portalAtivo && !(await confirmar({ titulo: "Nova senha do portal", mensagem: `Gerar uma senha nova para ${c.nome}? A atual deixa de funcionar.`, confirmar: "Gerar nova senha" }))) return;
             iniciar(async () => setAviso(await liberarPortal(empresaId, c.id)));
           }}
         >
@@ -67,19 +69,47 @@ function Portal({ empresaId, c }: { empresaId: number; c: Contato }) {
 }
 
 export function Contatos({ empresaId, contatos, departamentos }: { empresaId: number; contatos: Contato[]; departamentos: { id: number; nome: string }[] }) {
-  const [estado, acao, salvando] = useActionState(adicionarContato, null);
+  const [estado, acao, salvando] = useActionState(salvarContato, null);
   const [pendente, iniciar] = useTransition();
+  const [editando, setEditando] = useState<Contato | null>(null);
+  const [novo, setNovo] = useState(false);
+  const aberto = novo || editando != null;
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (estado?.ok) ref.current?.reset();
+    if (estado?.ok) {
+      ref.current?.reset();
+      setEditando(null);
+      setNovo(false);
+    }
   }, [estado]);
+  const focarFormulario = () =>
+    requestAnimationFrame(() => {
+      ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      ref.current?.querySelector<HTMLInputElement>("#c_nome")?.focus();
+    });
+  const fechar = () => {
+    setEditando(null);
+    setNovo(false);
+  };
+  const editar = (c: Contato) => {
+    setNovo(false);
+    setEditando(c);
+    focarFormulario();
+  };
   const e = estado?.erros ?? {};
 
   return (
     <section className="space-y-4 rounded-lg bg-surface p-5 shadow-sm">
-      <h2 className="text-sm font-semibold">Contatos da empresa</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold">Contatos da empresa</h2>
+        {!aberto && (
+          <Button type="button" variante="primary" tamanho="sm" onClick={() => { setNovo(true); focarFormulario(); }}>
+            <Plus aria-hidden /> Novo contato
+          </Button>
+        )}
+      </div>
       {contatos.length === 0 ? (
-        <p className="text-sm text-text-muted">Nenhum contato. Cadastre ao menos um com e-mail para enviar guias.</p>
+        <p className="text-sm text-text-muted">Nenhum contato. Use “Novo contato” para cadastrar ao menos um com e-mail e enviar guias.</p>
       ) : (
         <div className="overflow-x-auto">
         <table className="w-full min-w-[44rem] text-sm">
@@ -118,16 +148,29 @@ export function Contatos({ empresaId, contatos, departamentos }: { empresaId: nu
                 </td>
                 <td className="py-2 text-xs text-text-muted">{c.departamentos.length ? c.departamentos.join(", ") : "Todos"}</td>
                 <td className="py-2"><Portal empresaId={empresaId} c={c} /></td>
-                <td className="py-2 text-right">
-                  <button
-                    type="button"
-                    className="grid size-7 place-items-center rounded-md text-text-muted hover:text-danger"
-                    aria-label={`Remover ${c.nome}`}
-                    disabled={pendente}
-                    onClick={() => iniciar(() => removerContato(empresaId, c.id))}
-                  >
-                    <Trash2 className="size-4" aria-hidden />
-                  </button>
+                <td className="py-2">
+                  <div className="flex justify-end gap-1">
+                    <button
+                      type="button"
+                      className="grid size-7 place-items-center rounded-md text-text-muted hover:text-link"
+                      aria-label={`Editar ${c.nome}`}
+                      title="Editar contato"
+                      disabled={pendente}
+                      onClick={() => editar(c)}
+                    >
+                      <Pencil className="size-4" aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      className="grid size-7 place-items-center rounded-md text-text-muted hover:text-danger"
+                      aria-label={`Remover ${c.nome}`}
+                      title="Remover contato"
+                      disabled={pendente}
+                      onClick={() => iniciar(() => removerContato(empresaId, c.id))}
+                    >
+                      <Trash2 className="size-4" aria-hidden />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -136,28 +179,44 @@ export function Contatos({ empresaId, contatos, departamentos }: { empresaId: nu
         </div>
       )}
 
-      <form ref={ref} action={acao} className="grid items-end gap-3 border-t border-border pt-4 md:grid-cols-6">
+      {aberto && (
+      <form
+        ref={ref}
+        key={editando?.id ?? "novo"}
+        action={acao}
+        className={`grid items-end gap-3 border-t pt-4 md:grid-cols-6 rounded-md bg-surface-alt p-3 ${editando ? "border-link" : "border-border"}`}
+      >
         <input type="hidden" name="empresaId" value={empresaId} />
-        <Field label="Nome" htmlFor="c_nome" erro={e.nome}><Input id="c_nome" name="nome" required /></Field>
-        <Field label="Cargo" htmlFor="c_cargo"><Input id="c_cargo" name="cargo" /></Field>
-        <Field label="E-mail" htmlFor="c_email" erro={e.email}><Input id="c_email" name="email" type="email" /></Field>
-        <Field label="Telefone" htmlFor="c_tel"><Input id="c_tel" name="telefone" type="tel" inputMode="tel" autoComplete="off" /></Field>
-        <Field label="Celular (WhatsApp)" htmlFor="c_wa" erro={e.whatsapp}><Input id="c_wa" name="whatsapp" inputMode="tel" placeholder="(14) 99999-9999" /></Field>
+        {editando && <input type="hidden" name="contatoId" value={editando.id} />}
+        <p className="text-sm font-semibold md:col-span-6">{editando ? `Editando o contato ${editando.nome}` : "Novo contato"}</p>
+        <Field label="Nome" htmlFor="c_nome" erro={e.nome}><Input id="c_nome" name="nome" required defaultValue={editando?.nome ?? ""} /></Field>
+        <Field label="Cargo" htmlFor="c_cargo"><Input id="c_cargo" name="cargo" defaultValue={editando?.cargo ?? ""} /></Field>
+        <Field label="E-mail" htmlFor="c_email" erro={e.email}><Input id="c_email" name="email" type="email" defaultValue={editando?.email ?? ""} /></Field>
+        <Field label="Telefone" htmlFor="c_tel"><Input id="c_tel" name="telefone" type="tel" inputMode="tel" autoComplete="off" defaultValue={editando?.telefone ?? ""} /></Field>
+        <Field label="Celular (WhatsApp)" htmlFor="c_wa" erro={e.whatsapp}>
+          <Input id="c_wa" name="whatsapp" inputMode="tel" placeholder="(14) 99999-9999" defaultValue={editando?.whatsapp ? formatarTelefone(editando.whatsapp) : ""} />
+        </Field>
         <div className="flex flex-col gap-1 pb-1 text-sm">
-          <label className="flex items-center gap-2"><input type="checkbox" name="recebeGuias" defaultChecked /> Recebe guias por e-mail</label>
-          <label className="flex items-center gap-2"><input type="checkbox" name="recebeWhatsapp" /> Recebe pelo WhatsApp</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="recebeGuias" defaultChecked={editando ? editando.recebeGuias : true} /> Recebe guias por e-mail</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="recebeWhatsapp" defaultChecked={editando?.recebeWhatsapp ?? false} /> Recebe pelo WhatsApp</label>
         </div>
-        <Button type="submit" variante="secondary" carregando={salvando} className="md:col-start-6">Adicionar contato</Button>
-        <fieldset className="flex flex-wrap gap-3 text-xs md:col-span-6">
-          <legend className="mb-1 font-semibold">Recebe guias de (nenhum marcado = todos os departamentos):</legend>
+        <div className="flex gap-2 md:col-span-2 md:col-start-5 md:justify-end">
+          <Button type="button" variante="ghost" onClick={fechar}>Cancelar</Button>
+          <Button type="submit" variante="primary" carregando={salvando}>{editando ? "Salvar contato" : "Adicionar contato"}</Button>
+        </div>
+        <fieldset className="grid gap-x-6 gap-y-2.5 rounded-md border border-border p-4 text-sm sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:col-span-6">
+          <legend className="px-1 text-xs font-semibold">
+            Recebe guias de <span className="font-normal text-text-muted">(nenhum marcado = todos os departamentos)</span>
+          </legend>
           {departamentos.map((d) => (
-            <label key={d.id} className="flex items-center gap-1">
-              <input type="checkbox" name="departamentos" value={d.id} /> {d.nome}
+            <label key={d.id} className="flex min-w-0 cursor-pointer items-center gap-2">
+              <input type="checkbox" className="interruptor" name="departamentos" value={d.id} defaultChecked={editando?.departamentoIds.includes(d.id) ?? false} /> {d.nome}
             </label>
           ))}
         </fieldset>
         {estado?.msg && <p role="alert" className="text-sm text-danger md:col-span-6">{estado.msg}</p>}
       </form>
+      )}
     </section>
   );
 }

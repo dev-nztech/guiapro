@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db, t } from "@/db";
 import { exigirPermissao } from "@/data/sessao";
 import { limparDocumento } from "@/lib/formato";
+import { GRUPO_PADRAO } from "@/data/grupos";
 
 const empresaSchema = z.object({
   id: z.coerce.number().int().positive().optional(),
@@ -31,6 +32,7 @@ const empresaSchema = z.object({
   inscricaoEstadual: z.string().trim().max(40).optional(),
   ieIsenta: z.preprocess((v) => v === "on", z.boolean()),
   inscricaoMunicipal: z.string().trim().max(40).optional(),
+  dataInscricaoMunicipal: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional(),
   nire: z.string().trim().max(20).optional(),
   telefones: z.string().trim().max(100).optional(),
   website: z.string().trim().max(190).optional(),
@@ -93,6 +95,14 @@ export async function salvarEmpresa(_prev: EstadoForm, form: FormData): Promise<
     return { msg: "Dados inválidos no formulário. Recarregue a página." };
   }
 
+  // grupo: só os cadastrados em Grupos (ou o que a empresa já tinha, de antes do cadastro de grupos)
+  const grupo = d.grupo || GRUPO_PADRAO;
+  if (grupo.toLowerCase() !== GRUPO_PADRAO.toLowerCase()) {
+    const [g] = await db.select({ id: t.empresaGrupos.id }).from(t.empresaGrupos).where(and(eq(t.empresaGrupos.escritorioId, s.escritorioId), eq(t.empresaGrupos.nome, grupo))).limit(1);
+    const [atual] = !g && id ? await db.select({ grupo: t.empresas.grupo }).from(t.empresas).where(and(eq(t.empresas.id, id), eq(t.empresas.escritorioId, s.escritorioId))).limit(1) : [];
+    if (!g && atual?.grupo !== grupo) return { erros: { grupo: "Escolha um grupo cadastrado" } };
+  }
+
   const vazio = (x?: string) => (x ? x : null);
   const valores = {
     ...d,
@@ -103,6 +113,7 @@ export async function salvarEmpresa(_prev: EstadoForm, form: FormData): Promise<
     cep: vazio(d.cep),
     inscricaoEstadual: d.ieIsenta ? null : vazio(d.inscricaoEstadual),
     inscricaoMunicipal: vazio(d.inscricaoMunicipal),
+    dataInscricaoMunicipal: vazio(d.dataInscricaoMunicipal),
     nire: vazio(d.nire),
     telefones: vazio(d.telefones),
     website: vazio(d.website),
@@ -115,7 +126,7 @@ export async function salvarEmpresa(_prev: EstadoForm, form: FormData): Promise<
     cpfResponsavel: vazio(d.cpfResponsavel),
     ...(s.perm.verHonorarios ? { honorarioCentavos: centavos(honorario) } : {}),
     nomeFantasia: d.nomeFantasia || d.razaoSocial,
-    grupo: d.grupo || "Geral",
+    grupo,
     motivoInativacao: d.ativa ? null : d.motivoInativacao!,
     codigoInterno: d.codigoInterno ?? null,
     cidade: d.cidade || null,
@@ -174,7 +185,7 @@ export async function salvarEmpresa(_prev: EstadoForm, form: FormData): Promise<
 const ROTULOS: Record<string, string> = {
   cnpjCpf: "CNPJ/CPF", razaoSocial: "Razão social", nomeFantasia: "Nome fantasia", apelido: "Apelido", codigoInterno: "Código", cidade: "Cidade", uf: "UF",
   municipioIbge: "IBGE", regimeId: "Regime", grupo: "Grupo", endereco: "Endereço", numero: "Número", complemento: "Complemento", bairro: "Bairro", cep: "CEP",
-  inscricaoEstadual: "IE", ieIsenta: "IE isenta", inscricaoMunicipal: "IM", nire: "NIRE", ceiCno: "CEI/CNO", cpfResponsavel: "CPF responsável", telefones: "Telefones",
+  inscricaoEstadual: "IE", ieIsenta: "IE isenta", inscricaoMunicipal: "IM", dataInscricaoMunicipal: "Data da IM", nire: "NIRE", ceiCno: "CEI/CNO", cpfResponsavel: "CPF responsável", telefones: "Telefones",
   website: "Site", dataAbertura: "Abertura", clienteDesde: "Cliente desde", clienteAte: "Cliente até", observacoes: "Observações", honorarioCentavos: "Honorário",
   envioUnificado: "Envio unificado", bloquearEnvio: "Bloquear e-mails",
 };

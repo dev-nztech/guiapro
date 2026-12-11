@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { Check, Copy, Link2, Mail, RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { confirmar } from "@/components/ui/confirmacao";
 import { inputClasses } from "@/components/ui/field";
 import { analisar, gerarCobrancasAgora, gerarLink, lembretesAgora, loteDocs, type Estado } from "./actions";
 
@@ -16,8 +17,13 @@ export function BotoesRotina() {
       <Button
         variante="secondary"
         carregando={pend}
-        onClick={() => {
-          if (window.confirm("Enviar agora os e-mails de lembrete para os clientes com documentos pendentes?")) rodar(lembretesAgora);
+        onClick={async () => {
+          const ok = await confirmar({
+            titulo: "Enviar lembretes",
+            mensagem: "Enviar agora os e-mails de lembrete para os clientes com documentos pendentes?",
+            confirmar: "Enviar lembretes",
+          });
+          if (ok) rodar(lembretesAgora);
         }}
       >
         <Mail className="size-4" aria-hidden /> Enviar lembretes

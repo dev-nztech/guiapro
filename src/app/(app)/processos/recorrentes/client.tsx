@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { confirmarEnvio } from "@/components/ui/confirmacao";
 import { Field, Input, inputClasses } from "@/components/ui/field";
 import { gerarRecorrentesAgora } from "../actions";
 import { alternarRecorrente, salvarRecorrente } from "./actions";
@@ -25,7 +26,7 @@ export function AcoesRecorrente({ id, ativo }: { id: number; ativo: boolean }) {
   return (
     <form action={acao} className="inline-flex gap-1" onSubmit={(e) => {
       const campo = e.currentTarget.elements.namedItem("acao") as HTMLInputElement;
-      if (campo.value === "excluir" && !window.confirm("Excluir esta recorrência? Os processos já iniciados continuam.")) e.preventDefault();
+      if (campo.value === "excluir") confirmarEnvio(e, { mensagem: "Excluir esta recorrência? Os processos já iniciados continuam.", confirmar: "Excluir", perigo: true });
     }}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="acao" defaultValue="" />

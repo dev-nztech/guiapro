@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { confirmarEnvio } from "@/components/ui/confirmacao";
 import { inputClasses } from "@/components/ui/field";
 import { enviarArquivoEmpresa, excluirArquivoEmpresa } from "./arquivos-actions";
 
@@ -22,9 +23,7 @@ function Excluir({ id }: { id: number }) {
   return (
     <form
       action={acao}
-      onSubmit={(e) => {
-        if (!window.confirm("Excluir este arquivo da empresa?")) e.preventDefault();
-      }}
+      onSubmit={(e) => confirmarEnvio(e, { mensagem: "Excluir este arquivo da empresa?", confirmar: "Excluir", perigo: true })}
     >
       <input type="hidden" name="id" value={id} />
       <Button type="submit" variante="ghost" tamanho="sm" carregando={pendente} aria-label="Excluir arquivo">

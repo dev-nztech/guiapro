@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BarChart3, Bot, Building2, CalendarDays, Clock, FolderInput, Gauge, Inbox, ListChecks, Megaphone, PiggyBank, ScanText, ScrollText, Settings, ShieldCheck, UserRound, Users, Workflow } from "lucide-react";
+import { BarChart3, Bot, Building2, CalendarDays, Clock, FolderInput, Gauge, Inbox, Layers, ListChecks, Megaphone, PiggyBank, ScanText, ScrollText, Settings, ShieldCheck, UserRound, Users, Workflow } from "lucide-react";
 import type { Permissoes } from "@/lib/permissoes";
 
 type Secao = "Operação" | "Clientes e documentos" | "Gestão" | "Sistema";
@@ -20,6 +20,7 @@ const itens: { href: string; rotulo: string; atalho: string; Icone: typeof ListC
   { href: "/relatorios", rotulo: "Relatórios", atalho: "", Icone: BarChart3, pode: (p) => p.relatorios, secao: "Gestão" },
   { href: "/apla", rotulo: "Método APLA", atalho: "", Icone: PiggyBank, pode: (p) => p.relatorios && p.verHonorarios, secao: "Gestão" },
   { href: "/usuarios", rotulo: "Usuários e permissões", atalho: "", Icone: Users, pode: (p) => p.usuarios, secao: "Sistema" },
+  { href: "/grupos", rotulo: "Grupos de empresas e obrigações", atalho: "", Icone: Layers, pode: (p) => p.empresas >= 2 || p.obrigacoes >= 4, secao: "Sistema" },
   { href: "/configuracoes", rotulo: "Configurações gerais", atalho: "", Icone: Settings, pode: (p) => p.configuracoes || p.departamentos >= 2, secao: "Sistema" },
   { href: "/econtinuo", rotulo: "e-Contínuo", atalho: "", Icone: Bot, pode: (p) => p.configuracoes, secao: "Sistema" },
   { href: "/rotinas", rotulo: "Rotinas agendadas", atalho: "", Icone: Clock, pode: (p) => p.configuracoes, secao: "Sistema" },

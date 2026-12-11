@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { confirmarEnvio } from "@/components/ui/confirmacao";
 import { inputClasses } from "@/components/ui/field";
 import { loteProcessos } from "./actions";
 
@@ -42,7 +43,8 @@ export function LoteProcessos({ podeExcluir, usuarios }: { podeExcluir: boolean;
       id="lote-proc"
       action={acao}
       onSubmit={(e) => {
-        if (tipo === "excluir" && !window.confirm(`Excluir ${qtd} processo(s) com passos, histórico e arquivos? Não dá para desfazer.`)) e.preventDefault();
+        if (tipo === "excluir")
+          confirmarEnvio(e, { titulo: "Excluir processos", mensagem: `Excluir ${qtd} processo(s) com passos, histórico e arquivos? Não dá para desfazer.`, confirmar: `Excluir ${qtd}`, perigo: true });
       }}
       className="flex flex-wrap items-center gap-3 rounded-lg bg-surface px-4 py-3 text-sm shadow-sm"
     >

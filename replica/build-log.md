@@ -234,3 +234,61 @@ Não testado: o vigia executando um pedido de verdade (precisa do cron do servid
   vencimento por template (sem achar a data depois do rótulo = conferir, não adivinha); "Testar PDFs" em lote (até 20)
   com template, margem para o 2º, cliente, datas e se o robô faria sozinho. Sem migração (tudo no JSON de regras).
   74 testes.
+
+## Rodada 020: importação de empresas completa (10/12/2026)
+
+- Planilha modelo nova (`public/modelo-empresas.csv`) com as colunas da exportação do Acessórias: dados cadastrais,
+  endereço, inscrições, datas, ativa, honorários, site, apelido, grupo, contato (nome, cargo, telefone, e-mail,
+  departamentos), IE/isenta, outros identificadores, comentários, tags e uma coluna por departamento (responsável).
+  Os cabeçalhos antigos (`cnpj`, `razao_social`, `ibge`...) continuam aceitos.
+- Lógica pura em `src/lib/importar-empresas.ts` (cabeçalho, datas dd/mm/aaaa, Sim/Não, valores, listas, limites de
+  tamanho) + testes. CSV do Excel em Windows-1252 agora é lido com acentos (`decodificarCsv`).
+- Colunas extras com nome de departamento = responsável (usuário ativo por nome ou e-mail); demais são avisadas.
+  CNPJ repetido na planilha acrescenta outro contato. Empresas já cadastradas continuam ignoradas (decisão do Rafael).
+  Outros identificadores → CEI/CNO; acima de 20 caracteres (e IE acima de 40) vão para as observações.
+  Inativa entra com motivo "Inativa na planilha de importação". Honorários só com permissão de ver honorários.
+- Migração 019: `empresas.data_inscricao_municipal` (campo novo também no formulário da empresa).
+
+- Ajustes após a primeira importação real: colunas depois de "Tags" que não são departamento cadastrado criam o
+  departamento (precisa de permissão de departamentos); "Cadastro" é ignorada sem aviso; regime composto do Acessórias
+  ("Lucro Presumido - ... - MATRIZ") entra no regime cujo nome é o começo do texto (com aviso); avisos repetidos são
+  agrupados com as linhas.
+- Contatos da empresa agora podem ser editados (lápis na lista): `salvarContato` inclui/altera, troca os
+  departamentos, desliga o portal se o e-mail for apagado e grava "Cadastro alterado" no histórico com o antes/depois.
+- Departamentos da coluna "Departamentos do Contato" que não existem também são criados. Responsável que não é
+  usuário do GuiaPro vira um aviso só por pessoa (com os departamentos e as linhas); usuários não são criados.
+## Rodada 021: importação de obrigações (11/12/2026)
+
+- Tela `/obrigacoes/importar` (botão "Importar" na lista, permissão de obrigações nível 4) e modelo
+  `public/modelo-obrigacoes.csv` com as 24 colunas do template do Acessórias (nome, mininome, departamento e
+  responsável, entrega de cada mês, dias antes e tipo, dia não útil, sábado útil, competência, robô, multa, alerta de
+  guia não lida, ativa).
+- Lógica pura em `src/lib/importar-obrigacoes.ts` + testes: prazos "Não tem" / "5º dia útil" / "Último dia útil" /
+  "Todo dia 20"; competência por texto; rodapé "Obrigações listadas: N" ignorado; valor não reconhecido = aviso e
+  padrão do formulário.
+- Departamento: texto inteiro; senão a parte antes de " - " / "(" quando ela existe ou o resto é um usuário
+  ("Fiscal - Fulano"); departamento inexistente é criado. Nome já cadastrado = ignorada. Regimes e alocação ficam
+  para a tela da obrigação.- A pedido do Rafael, a importação de obrigações aceita só Excel (.xlsx e .xls; CSV é recusado) e o modelo virou
+  `public/modelo-obrigacoes.xlsx`. Leitor próprio, sem dependência, em `src/lib/planilha.ts` (xlsx = zip + XML com
+  zlib; xls = OLE/CFB + BIFF8, com SST/CONTINUE, RK/MULRK, fórmulas); lê a primeira aba. Não usamos o pacote `xlsx`
+  do npm porque a versão de lá tem alertas de segurança (travaria o audit do deploy). Testes com planilhas
+  fictícias geradas pelo Excel em `src/lib/fixtures/`. A importação de empresas continua em CSV.
+## Rodada 022: cadastro de grupos de empresas e de obrigações (11/12/2026)
+
+- Migração 020: tabela `empresa_grupos` (já preenchida com os grupos usados nas empresas + "Geral"). A empresa continua
+  guardando o NOME do grupo em `empresas.grupo` (restrições de usuário, filtros, relatório, API não mudaram).
+- Tela nova `/grupos` (menu Sistema, "Grupos de empresas e obrigações"): grupos de empresas (permissão empresas 2) e
+  grupos de obrigações (obrigações 4; saiu do bloco recolhido da lista de obrigações, que agora tem um link).
+  Renomear grupo de empresa atualiza as empresas e `usuario_restricoes`; excluir só com o grupo vazio; "Geral" é fixo.
+- Cadastro da empresa: o grupo virou lista dos grupos cadastrados (servidor valida; grupo antigo fora do cadastro
+  continua aceito até ser trocado). Links "Cadastrar grupos" nos dois formulários. Restrições de usuário listam os
+  grupos cadastrados. Importação de empresas cria o grupo que não existe e mostra no relatório.
+## Rodada 023: confirmações no visual do sistema (11/12/2026)
+
+- Componente `src/components/ui/confirmacao.tsx` (`<dialog>` nativo, sem dependência): `confirmar()`,
+  `confirmarEnvio()` para onSubmit e `confirmarClique()` para botões; montado em `src/app/layout.tsx`.
+- Trocados os 11 `window.confirm` da aplicação: lembretes do AC Docs, nova senha do portal, comunicado/evento,
+  credenciais do WhatsApp, arquivos (empresa, entrega, processo), lote e recorrência de processos, resposta padrão.
+- Cadastro de empresa (mesma leva): botão da Receita alinhado e em destaque; obrigações e departamentos do contato com
+  interruptor (classe `.interruptor` no globals.css); departamentos do contato em colunas; formulário de contato só
+  abre pelo botão "+ Novo contato".

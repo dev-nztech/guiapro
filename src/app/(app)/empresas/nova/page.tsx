@@ -3,16 +3,18 @@ import { listarDepartamentos, listarRegimes, listarUsuariosAtivos } from "@/data
 import { listarObrigacoesAtivas } from "@/data/obrigacoes";
 import { listarTags, mapaRegimeObrigacoes } from "@/data/empresas";
 import { EmpresaForm } from "../form";
+import { nomesGruposEmpresa } from "@/data/grupos";
 
 export default async function NovaEmpresaPage() {
   const s = await exigirPermissao((p) => p.empresas >= 2);
-  const [obrigacoes, departamentos, usuarios, regimes, regimeObrigacoes, tags] = await Promise.all([
+  const [obrigacoes, departamentos, usuarios, regimes, regimeObrigacoes, tags, grupos] = await Promise.all([
     listarObrigacoesAtivas(s),
     listarDepartamentos(s),
     listarUsuariosAtivos(s),
     listarRegimes(s),
     mapaRegimeObrigacoes(s),
     listarTags(s),
+    nomesGruposEmpresa(s),
   ]);
   return (
     <div className="space-y-4">
@@ -25,6 +27,7 @@ export default async function NovaEmpresaPage() {
         regimeObrigacoes={regimeObrigacoes}
         tagsDisponiveis={tags.map((x) => x.nome)}
         verHonorarios={s.perm.verHonorarios}
+        grupos={grupos}
         inicial={{
           cnpjCpf: "",
           razaoSocial: "",

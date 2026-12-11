@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { confirmarClique } from "@/components/ui/confirmacao";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { salvarRespostaPadrao } from "../actions";
 
@@ -24,7 +25,7 @@ export function RespostaForm({ resposta }: { resposta?: { id: number; titulo: st
       <div className="flex items-center gap-2">
         <Button type="submit" variante={resposta ? "secondary" : "primary"} carregando={pend} onClick={(e) => { ((e.currentTarget.form!.elements.namedItem("excluir")) as HTMLInputElement).value = ""; }}>{resposta ? "Salvar" : "Incluir"}</Button>
         {resposta && (
-          <Button type="submit" variante="ghost" formNoValidate onClick={(e) => { if (!window.confirm("Excluir esta resposta padrão?")) { e.preventDefault(); return; } ((e.currentTarget.form!.elements.namedItem("excluir")) as HTMLInputElement).value = "1"; }}>
+          <Button type="submit" variante="ghost" formNoValidate onClick={(e) => { const f = e.currentTarget.form!; confirmarClique(e, { mensagem: "Excluir esta resposta padrão?", confirmar: "Excluir", perigo: true }, () => { ((f.elements.namedItem("excluir")) as HTMLInputElement).value = "1"; }); }}>
             Excluir
           </Button>
         )}

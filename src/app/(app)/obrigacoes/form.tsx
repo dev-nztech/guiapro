@@ -89,7 +89,11 @@ export function ObrigacaoForm({
             {departamentos.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}
           </Select>
         </Field>
-        <Field label="Grupo de obrigações" htmlFor="grupoId" dica="Para filtrar a lista de entregas por conjunto">
+        <Field
+          label="Grupo de obrigações"
+          htmlFor="grupoId"
+          dica={<>Para filtrar a lista de entregas por conjunto · <Link href="/grupos#obrigacoes" className="text-link hover:underline">Cadastrar grupos</Link></>}
+        >
           <Select id="grupoId" name="grupoId" defaultValue={inicial.grupoId ?? ""}>
             <option value="">—</option>
             {grupos.map((g) => <option key={g.id} value={g.id}>{g.nome}</option>)}

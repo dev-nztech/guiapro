@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Ban, MessageCircle, Send, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { confirmarEnvio } from "@/components/ui/confirmacao";
 import { Field, Input, Textarea, inputClasses } from "@/components/ui/field";
 import {
   alterarPrazo,
@@ -259,9 +260,7 @@ export function AnexoAcoes({ anexoId, naFila, podeExcluir }: { anexoId: number; 
       {podeExcluir && (
         <form
           action={aE}
-          onSubmit={(ev) => {
-            if (!window.confirm("Excluir este arquivo? Ele será apagado do servidor.")) ev.preventDefault();
-          }}
+          onSubmit={(ev) => confirmarEnvio(ev, { mensagem: "Excluir este arquivo? Ele será apagado do servidor.", confirmar: "Excluir", perigo: true })}
         >
           <input type="hidden" name="anexoId" value={anexoId} />
           <Button type="submit" variante="ghost" tamanho="sm" carregando={pE} aria-label="Excluir arquivo">

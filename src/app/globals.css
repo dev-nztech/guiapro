@@ -151,8 +151,8 @@ html[data-tema="claro"] { color-scheme: light; }
     padding-right: 2rem;
   }
 
-  /* ---------- Interruptor deslizante: todo checkbox de sim/não (sem "value") ---------- */
-  input[type="checkbox"]:not([value]):not(.caixa) {
+  /* ---------- Interruptor deslizante: todo checkbox de sim/não (sem "value") ou com a classe .interruptor ---------- */
+  input[type="checkbox"]:is(:not([value]):not(.caixa), .interruptor) {
     appearance: none;
     position: relative;
     flex-shrink: 0;
@@ -164,7 +164,7 @@ html[data-tema="claro"] { color-scheme: light; }
     vertical-align: middle;
     transition: background-color var(--motion-normal) var(--motion-ease);
   }
-  input[type="checkbox"]:not([value]):not(.caixa)::before {
+  input[type="checkbox"]:is(:not([value]):not(.caixa), .interruptor)::before {
     content: "";
     position: absolute;
     top: 2px;
@@ -176,13 +176,13 @@ html[data-tema="claro"] { color-scheme: light; }
     box-shadow: 0 1px 2px rgba(15, 23, 42, .3);
     transition: transform var(--motion-normal) var(--motion-ease);
   }
-  input[type="checkbox"]:not([value]):not(.caixa):checked { background: var(--color-accent); }
-  input[type="checkbox"]:not([value]):not(.caixa):checked::before { transform: translateX(1rem); }
-  html[data-tema="escuro"] input[type="checkbox"]:not([value]):not(.caixa)::before { background: #E6ECF5; }
-  html[data-tema="escuro"] input[type="checkbox"]:not([value]):not(.caixa):checked::before { background: var(--color-on-accent); }
+  input[type="checkbox"]:is(:not([value]):not(.caixa), .interruptor):checked { background: var(--color-accent); }
+  input[type="checkbox"]:is(:not([value]):not(.caixa), .interruptor):checked::before { transform: translateX(1rem); }
+  html[data-tema="escuro"] input[type="checkbox"]:is(:not([value]):not(.caixa), .interruptor)::before { background: #E6ECF5; }
+  html[data-tema="escuro"] input[type="checkbox"]:is(:not([value]):not(.caixa), .interruptor):checked::before { background: var(--color-on-accent); }
 
   /* ---------- Caixa de seleção: itens de lista (com "value") e "selecionar todos" (.caixa) ---------- */
-  input[type="checkbox"]:is([value], .caixa) {
+  input[type="checkbox"]:is([value], .caixa):not(.interruptor) {
     appearance: none;
     flex-shrink: 0;
     width: 1.05rem;
@@ -194,7 +194,7 @@ html[data-tema="claro"] { color-scheme: light; }
     vertical-align: middle;
     transition: background-color var(--motion-fast), border-color var(--motion-fast);
   }
-  input[type="checkbox"]:is([value], .caixa):checked {
+  input[type="checkbox"]:is([value], .caixa):not(.interruptor):checked {
     background: var(--color-accent) var(--visto) center / 85% no-repeat;
     border-color: var(--color-accent);
   }

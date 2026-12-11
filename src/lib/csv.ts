@@ -1,3 +1,15 @@
+/**
+ * Texto de um CSV enviado: UTF-8 (com ou sem BOM) ou, se não for UTF-8 válido, Windows-1252,
+ * que é o que o Excel grava em "CSV (separado por vírgulas)" no Windows em português.
+ */
+export function decodificarCsv(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
 /** Leitor de CSV simples: detecta ";" ou ",", respeita aspas e remove BOM. */
 export function lerCsv(texto: string): string[][] {
   const t = texto.replace(/^﻿/, "");

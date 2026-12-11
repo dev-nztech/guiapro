@@ -12,6 +12,7 @@ import { ExcluirDefinitivo, Replicar } from "./extras";
 import { desc, eq } from "drizzle-orm";
 import { db, t } from "@/db";
 import { listarEmpresasAtivas } from "@/data/processos";
+import { nomesGruposEmpresa } from "@/data/grupos";
 
 const dataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
 const rotuloEv: Record<string, string> = { criada: "Empresa cadastrada", alterada: "Cadastro alterado", obrigacoes: "Obrigações alteradas", responsaveis: "Responsáveis alterados", inativada: "Inativada", reativada: "Reativada", contato_incluido: "Contato incluído", contato_removido: "Contato removido", tags: "Tags" };
@@ -28,7 +29,7 @@ function detalheEv(acao: string, d: unknown): string {
 export default async function EditarEmpresaPage({ params }: { params: Promise<{ id: string }> }) {
   const s = await exigirPermissao((p) => p.empresas >= 1);
   const { id } = await params;
-  const [empresa, obrigacoes, departamentos, usuarios, regimes, contatos, regimeObrigacoes, tags, arquivos] = await Promise.all([
+  const [empresa, obrigacoes, departamentos, usuarios, regimes, contatos, regimeObrigacoes, tags, arquivos, grupos] = await Promise.all([
     obterEmpresa(s, Number(id)),
     listarObrigacoesAtivas(s),
     listarDepartamentos(s),
@@ -38,6 +39,7 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
     mapaRegimeObrigacoes(s),
     listarTags(s),
     listarArquivosEmpresa(s, Number(id)),
+    nomesGruposEmpresa(s),
   ]);
   if (!empresa) notFound();
   const eventos = await db
@@ -63,7 +65,7 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
       <fieldset disabled={s.perm.empresas < 2} className="contents space-y-4">
       <EmpresaForm inicial={empresa} obrigacoes={obrigacoes} departamentos={departamentos} usuarios={usuarios} regimes={regimes} regimeObrigacoes={regimeObrigacoes}
         tagsDisponiveis={tags.map((x) => x.nome)}
-        verHonorarios={s.perm.verHonorarios} />
+        verHonorarios={s.perm.verHonorarios} grupos={grupos} />
       <Contatos empresaId={empresa.id} contatos={contatos} departamentos={departamentos} />
       </fieldset>
       <ArquivosEmpresa empresaId={empresa.id} arquivos={arquivos} departamentos={departamentos} podeEditar={s.perm.empresas >= 2} />

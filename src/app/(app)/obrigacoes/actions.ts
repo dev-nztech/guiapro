@@ -117,6 +117,7 @@ export async function salvarGrupoObrigacoes(_p: EstadoGrupo, form: FormData): Pr
   if (id && form.get("excluir") === "1") {
     await db.delete(t.obrigacaoGrupos).where(and(eq(t.obrigacaoGrupos.id, id), eq(t.obrigacaoGrupos.escritorioId, s.escritorioId)));
     revalidatePath("/obrigacoes");
+    revalidatePath("/grupos");
     return { ok: true, msg: "Grupo excluído (as obrigações ficam sem grupo)." };
   }
   const nome = String(form.get("nome") ?? "").trim().slice(0, 80);
@@ -129,5 +130,6 @@ export async function salvarGrupoObrigacoes(_p: EstadoGrupo, form: FormData): Pr
     throw e;
   }
   revalidatePath("/obrigacoes");
+  revalidatePath("/grupos");
   return { ok: true, msg: "Grupo salvo." };
 }

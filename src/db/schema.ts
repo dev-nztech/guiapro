@@ -161,6 +161,7 @@ export const empresas = mysqlTable("empresas", {
   inscricaoEstadual: varchar("inscricao_estadual", { length: 40 }),
   ieIsenta: boolean("ie_isenta").notNull().default(false),
   inscricaoMunicipal: varchar("inscricao_municipal", { length: 40 }),
+  dataInscricaoMunicipal: date("data_inscricao_municipal", { mode: "string" }),
   nire: varchar("nire", { length: 20 }),
   ceiCno: varchar("cei_cno", { length: 20 }),
   cpfResponsavel: varchar("cpf_responsavel", { length: 11 }),
@@ -839,6 +840,13 @@ export const usuarioLogs = mysqlTable("usuario_logs", {
 });
 
 export const obrigacaoGrupos = mysqlTable("obrigacao_grupos", {
+  id: id(),
+  escritorioId: fk("escritorio_id").notNull(),
+  nome: varchar("nome", { length: 80 }).notNull(),
+});
+
+// 020: grupos de empresas válidos (a empresa guarda o nome em empresas.grupo)
+export const empresaGrupos = mysqlTable("empresa_grupos", {
   id: id(),
   escritorioId: fk("escritorio_id").notNull(),
   nome: varchar("nome", { length: 80 }).notNull(),

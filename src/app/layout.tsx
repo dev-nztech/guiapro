@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
+import { Confirmacao } from "@/components/ui/confirmacao";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
@@ -28,7 +29,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const tema = (await cookies()).get("tema")?.value === "escuro" ? "escuro" : "claro";
   return (
     <html lang="pt-BR" data-tema={tema}>
-      <body className={`${inter.className} min-h-dvh bg-bg text-text antialiased`}>{children}</body>
+      <body className={`${inter.className} min-h-dvh bg-bg text-text antialiased`}>
+        {children}
+        <Confirmacao />
+      </body>
     </html>
   );
 }

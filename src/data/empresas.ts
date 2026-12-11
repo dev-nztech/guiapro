@@ -125,12 +125,15 @@ export async function listarContatos(s: Sessao, empresaId: number) {
     .orderBy(asc(t.contatos.nome));
   const deps = lista.length
     ? await db
-        .select({ contatoId: t.contatoDepartamentos.contatoId, nome: t.departamentos.nome })
+        .select({ contatoId: t.contatoDepartamentos.contatoId, id: t.departamentos.id, nome: t.departamentos.nome })
         .from(t.contatoDepartamentos)
         .innerJoin(t.departamentos, eq(t.departamentos.id, t.contatoDepartamentos.departamentoId))
         .where(inArray(t.contatoDepartamentos.contatoId, lista.map((c) => c.id)))
     : [];
-  return lista.map((c) => ({ ...c, departamentos: deps.filter((d) => d.contatoId === c.id).map((d) => d.nome) }));
+  return lista.map((c) => {
+    const meus = deps.filter((d) => d.contatoId === c.id);
+    return { ...c, departamentos: meus.map((d) => d.nome), departamentoIds: meus.map((d) => d.id) };
+  });
 }
 
 export function listarTags(s: Sessao) {

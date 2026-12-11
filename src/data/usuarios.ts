@@ -3,6 +3,7 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import type { Sessao } from "./sessao";
 import { resolverPermissoes } from "@/lib/permissoes";
+import { nomesGruposEmpresa } from "./grupos";
 
 const campos = {
   id: t.usuarios.id,
@@ -40,10 +41,10 @@ export async function obterUsuario(s: Sessao, id: number) {
 export async function opcoesRestricao(s: Sessao) {
   const [departamentos, grupos, tags] = await Promise.all([
     db.select({ id: t.departamentos.id, nome: t.departamentos.nome }).from(t.departamentos).where(eq(t.departamentos.escritorioId, s.escritorioId)).orderBy(asc(t.departamentos.nome)),
-    db.selectDistinct({ grupo: t.empresas.grupo }).from(t.empresas).where(eq(t.empresas.escritorioId, s.escritorioId)).orderBy(asc(t.empresas.grupo)),
+    nomesGruposEmpresa(s),
     db.select({ id: t.tags.id, nome: t.tags.nome }).from(t.tags).where(eq(t.tags.escritorioId, s.escritorioId)).orderBy(asc(t.tags.nome)),
   ]);
-  return { departamentos, grupos: grupos.map((g) => g.grupo), tags };
+  return { departamentos, grupos, tags };
 }
 
 export function logsDoUsuario(s: Sessao, id: number) {

@@ -2,6 +2,7 @@
 import { useActionState, useRef, useState, useTransition } from "react";
 import { CheckCircle2, FileText, PlugZap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { confirmarClique } from "@/components/ui/confirmacao";
 import { AcaoAlinhada, Field, Input } from "@/components/ui/field";
 import type { ResultadoTeste } from "@/lib/whatsapp";
 import { TIPOS_WHATSAPP, type DefTipoWa } from "@/lib/whatsapp-tipos";
@@ -121,8 +122,12 @@ export function WhatsappIntegracao({ conta, modelos }: { conta: ContaWa; modelos
               variante="ghost"
               formNoValidate
               onClick={(ev) => {
-                if (!confirm("Remover as credenciais do WhatsApp? Nenhuma guia irá mais pelo WhatsApp.")) { ev.preventDefault(); return; }
-                (ev.currentTarget.form!.elements.namedItem("remover") as HTMLInputElement).value = "1";
+                const f = ev.currentTarget.form!;
+                confirmarClique(
+                  ev,
+                  { titulo: "Remover credenciais", mensagem: "Remover as credenciais do WhatsApp? Nenhuma guia irá mais pelo WhatsApp.", confirmar: "Remover", perigo: true },
+                  () => { (f.elements.namedItem("remover") as HTMLInputElement).value = "1"; },
+                );
               }}
             >
               Remover
