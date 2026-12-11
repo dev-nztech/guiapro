@@ -13,6 +13,11 @@ import { desc, eq } from "drizzle-orm";
 import { db, t } from "@/db";
 import { listarEmpresasAtivas } from "@/data/processos";
 import { nomesGruposEmpresa } from "@/data/grupos";
+import { contarVinculosEmpresas } from "@/data/vinculos-empresa";
+import { descreverVinculos } from "@/lib/vinculos-empresa";
+import { ExcluirItem } from "@/components/exclusao";
+import { TIPO_EMPRESA } from "@/lib/exclusao";
+import { excluirEmpresas } from "../actions";
 
 const dataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
 const rotuloEv: Record<string, string> = { criada: "Empresa cadastrada", alterada: "Cadastro alterado", obrigacoes: "Obrigações alteradas", responsaveis: "Responsáveis alterados", inativada: "Inativada", reativada: "Reativada", contato_incluido: "Contato incluído", contato_removido: "Contato removido", tags: "Tags" };
@@ -49,6 +54,7 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
     .where(eq(t.empresaEventos.empresaId, empresa.id))
     .orderBy(desc(t.empresaEventos.id))
     .limit(100);
+  const motivosExclusao = s.perm.empresas >= 2 ? descreverVinculos((await contarVinculosEmpresas([empresa.id])).get(empresa.id) ?? {}) : [];
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -89,6 +95,12 @@ export default async function EditarEmpresaPage({ params }: { params: Promise<{ 
           ))}
         </ul>
       </details>
+      {s.perm.empresas >= 2 && (
+        <details className="rounded-lg border border-danger/40 bg-surface p-5 shadow-sm">
+          <summary className="cursor-pointer text-sm font-semibold text-danger">Excluir empresa</summary>
+          <div className="mt-3"><ExcluirItem acao={excluirEmpresas} tipo={TIPO_EMPRESA} id={empresa.id} nome={empresa.razaoSocial} motivos={motivosExclusao} saemJunto="Saem junto: contatos, tags, obrigações marcadas, responsáveis e o histórico do cadastro." /></div>
+        </details>
+      )}
       {!empresa.ativa && s.perm.empresas >= 2 && s.perm.configuracoes && (
         <details className="rounded-lg border border-danger/40 bg-surface p-5 shadow-sm">
           <summary className="cursor-pointer text-sm font-semibold text-danger">Excluir definitivamente</summary>

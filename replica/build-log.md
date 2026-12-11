@@ -292,3 +292,21 @@ Não testado: o vigia executando um pedido de verdade (precisa do cron do servid
 - Cadastro de empresa (mesma leva): botão da Receita alinhado e em destaque; obrigações e departamentos do contato com
   interruptor (classe `.interruptor` no globals.css); departamentos do contato em colunas; formulário de contato só
   abre pelo botão "+ Novo contato".
+
+## Rodada 024: exclusão segura de empresas (11/12/2026)
+
+- Só exclui empresa **sem movimento**: demandas, processos (e recorrentes), solicitações, arquivos, AC Docs
+  (cobranças, links, matrizes), comunicados, calendário, certificados, Leitor de guias, e-Contínuo, NPS, envios de
+  WhatsApp. Com qualquer um deles, avisa o que impede e sugere inativar. O cadastro (contatos, tags, obrigações
+  marcadas, responsáveis, códigos do e-Contínuo, histórico) sai junto em cascata.
+- Regra em `src/lib/vinculos-empresa.ts` (+ teste); contagem em `src/data/vinculos-empresa.ts`; ação
+  `excluirEmpresas` (perm. empresas ≥ 2, em transação com `FOR UPDATE`, filtra por escritório).
+- Ficha da empresa: seção "Excluir empresa". Lista: botão "Excluir empresas" no cabeçalho liga o modo de exclusão
+  (`ListaComExclusao`, coluna de caixas com `group-data-[sel=true]:table-cell`) e mostra a barra "N selecionadas ·
+  Cancelar · Excluir"; exclui as livres e lista as bloqueadas com o motivo.
+- Obrigações com as mesmas proteções: bloqueiam demandas e documentos do e-Contínuo; prazos, marcação nas empresas,
+  regimes e templates saem junto (a ficha informa quantos). Ação `excluirObrigacoes` (perm. obrigações ≥ 4).
+- Código comum: `src/lib/exclusao.ts` (tipos, textos, `descreverContagens`, `idsDoFormulario`),
+  `src/data/exclusao.ts` (`contarPorConsultas`) e `src/components/exclusao.tsx` (`ListaComExclusao`,
+  `BotaoModoExclusao`, `BarraExclusao`, `SelecionarItem`, `SelecionarTodas`, `ExcluirItem`). Para outro cadastro:
+  definir vínculos em `src/lib/vinculos-*.ts`, consultas em `src/data/vinculos-*.ts` e uma ação no mesmo molde. A antiga "Excluir definitivamente" (empresa inativa, apaga tudo) continua.

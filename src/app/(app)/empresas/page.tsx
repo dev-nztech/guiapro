@@ -6,6 +6,9 @@ import { botaoClasses } from "@/components/ui/button";
 import { Paginacao } from "@/components/ui/paginacao";
 import { inputClasses } from "@/components/ui/field";
 import { formatarDocumento } from "@/lib/formato";
+import { BarraExclusao, BotaoModoExclusao, ListaComExclusao, SelecionarItem, SelecionarTodas } from "@/components/exclusao";
+import { TIPO_EMPRESA } from "@/lib/exclusao";
+import { excluirEmpresas } from "./actions";
 
 export default async function EmpresasPage({ searchParams }: { searchParams: Promise<{ q?: string; p?: string; tag?: string; situacao?: string; inativas?: string }> }) {
   const s = await exigirPermissao((p) => p.empresas >= 1);
@@ -13,14 +16,16 @@ export default async function EmpresasPage({ searchParams }: { searchParams: Pro
   const { q = "", p = "1", tag = "" } = sp;
   const situacao = sp.inativas ? "inativas" : sp.situacao === "ativas" || sp.situacao === "inativas" ? sp.situacao : "todas";
   const [{ linhas, total }, tags] = await Promise.all([listarEmpresas(s, q, Number(p), 25, Number(tag) || undefined, situacao), listarTags(s)]);
+  const podeExcluir = s.perm.empresas >= 2;
   return (
-    <div className="space-y-4">
+    <ListaComExclusao>
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">Empresas</h1>
         {s.perm.empresas >= 2 && (
           <div className="flex flex-wrap gap-2">
             <Link href="/empresas/relatorio" className={botaoClasses("secondary")}>Relatório</Link>
             <Link href="/empresas/bloqueios" className={botaoClasses("secondary")}>E-mails bloqueados</Link>
+            {linhas.length > 0 && <BotaoModoExclusao rotulo="Excluir empresas" />}
             <Link href="/empresas/importar" className={botaoClasses("secondary")}><Upload className="size-4" aria-hidden /> Importar planilha</Link>
             <Link href="/empresas/nova" className={botaoClasses("primary")}><Plus className="size-4" aria-hidden /> Nova empresa</Link>
           </div>
@@ -39,10 +44,12 @@ export default async function EmpresasPage({ searchParams }: { searchParams: Pro
         </select>
         <button className={botaoClasses("primary")}>Filtrar</button>
       </form>
+      {podeExcluir && <BarraExclusao acao={excluirEmpresas} tipo={TIPO_EMPRESA} />}
       <div className="overflow-x-auto rounded-lg bg-surface shadow-sm">
         <table className="w-full text-sm">
           <thead className="border-b border-border text-left text-xs text-text-muted">
             <tr>
+              {podeExcluir && <th className="hidden w-8 py-2 pl-4 group-data-[sel=true]:table-cell"><SelecionarTodas /></th>}
               <th className="px-4 py-2 font-semibold">Razão social [código] · Fantasia</th>
               <th className="px-4 py-2 font-semibold">CNPJ / CPF</th>
               <th className="px-4 py-2 font-semibold">Cidade · Grupo</th>
@@ -51,10 +58,11 @@ export default async function EmpresasPage({ searchParams }: { searchParams: Pro
           </thead>
           <tbody>
             {linhas.length === 0 && (
-              <tr><td colSpan={4} className="px-4 py-12 text-center text-text-muted">Nenhuma empresa encontrada.</td></tr>
+              <tr><td colSpan={5} className="px-4 py-12 text-center text-text-muted">Nenhuma empresa encontrada.</td></tr>
             )}
             {linhas.map((e) => (
               <tr key={e.id} className="border-b border-border align-top last:border-0 hover:bg-surface-hover">
+                {podeExcluir && <td className="hidden py-2 pl-4 group-data-[sel=true]:table-cell"><SelecionarItem id={e.id} nome={e.razaoSocial} /></td>}
                 <td className="px-4 py-2">
                   <Link href={`/empresas/${e.id}`} className="font-semibold text-link hover:underline">{e.razaoSocial}</Link>
                   <span className="text-xs text-text-muted"> [{e.codigoInterno ?? "—"}]</span>
@@ -87,6 +95,6 @@ export default async function EmpresasPage({ searchParams }: { searchParams: Pro
         </table>
       </div>
       <Paginacao total={total} pagina={Number(p)} porPagina={25} href={(n) => `/empresas?q=${encodeURIComponent(q)}&tag=${tag}&situacao=${situacao}&p=${n}`} />
-    </div>
+    </ListaComExclusao>
   );
 }

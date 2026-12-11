@@ -7,6 +7,9 @@ import { db, t } from "@/db";
 import { exigirPermissao } from "@/data/sessao";
 import { limparDocumento } from "@/lib/formato";
 import { GRUPO_PADRAO } from "@/data/grupos";
+import { contarVinculosEmpresas } from "@/data/vinculos-empresa";
+import { descreverVinculos } from "@/lib/vinculos-empresa";
+import { idsDoFormulario, type ResultadoExclusao } from "@/lib/exclusao";
 
 const empresaSchema = z.object({
   id: z.coerce.number().int().positive().optional(),
@@ -214,6 +217,37 @@ async function registrarHistorico(
   const chave = (r: { departamentoId: number; usuarioId: number }) => `${r.departamentoId}:${r.usuarioId}`;
   if (antes && x.respAntes.map(chave).sort().join() !== x.respDepois.map(chave).sort().join()) ev.push({ empresaId, usuarioId, acao: "responsaveis", detalhe: { antes: x.respAntes.map(chave), depois: x.respDepois.map(chave) } });
   if (ev.length) await db.insert(t.empresaEventos).values(ev);
+}
+
+/**
+ * Exclusão segura: apaga só as empresas sem movimento em nenhum módulo (ver lib/vinculos-empresa).
+ * O cadastro delas (contatos, tags, obrigações marcadas, responsáveis, histórico) sai junto, em cascata.
+ * As que têm vínculo ficam intactas e voltam listadas com o motivo.
+ */
+export async function excluirEmpresas(_p: ResultadoExclusao, form: FormData): Promise<ResultadoExclusao> {
+  const s = await exigirPermissao((p) => p.empresas >= 2);
+  const ids = idsDoFormulario(form.getAll("ids"));
+  if (!ids.length) return { erro: "Selecione ao menos uma empresa.", excluidas: [], bloqueadas: [] };
+  const r = await db.transaction(async (tx) => {
+    const empresas = await tx
+      .select({ id: t.empresas.id, nome: t.empresas.razaoSocial })
+      .from(t.empresas)
+      .where(and(inArray(t.empresas.id, ids), eq(t.empresas.escritorioId, s.escritorioId)))
+      .for("update");
+    const vinculos = await contarVinculosEmpresas(empresas.map((e) => e.id), tx);
+    const livres: typeof empresas = [];
+    const bloqueadas: { id: number; nome: string; motivos: string[] }[] = [];
+    for (const e of empresas) {
+      const motivos = descreverVinculos(vinculos.get(e.id) ?? {});
+      if (motivos.length) bloqueadas.push({ ...e, motivos });
+      else livres.push(e);
+    }
+    if (livres.length) await tx.delete(t.empresas).where(and(inArray(t.empresas.id, livres.map((e) => e.id)), eq(t.empresas.escritorioId, s.escritorioId)));
+    return { excluidas: livres.map((e) => e.nome), bloqueadas };
+  });
+  revalidatePath("/empresas");
+  if (form.get("voltar") === "1" && r.excluidas.length) redirect("/empresas");
+  return r;
 }
 
 /** Exclui de vez uma empresa inativa e tudo dela (demandas, arquivos, processos...). Exige digitar o CNPJ. */

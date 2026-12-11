@@ -6,6 +6,40 @@ import { z } from "zod";
 import { db, t } from "@/db";
 import { exigirPermissao } from "@/data/sessao";
 import { competenciaRefValores } from "@/db/schema";
+import { contarVinculosObrigacoes } from "@/data/vinculos-obrigacao";
+import { descreverVinculosObrigacao } from "@/lib/vinculos-obrigacao";
+import { idsDoFormulario, type ResultadoExclusao } from "@/lib/exclusao";
+
+/**
+ * Exclusão segura: apaga só as obrigações sem movimento (demandas, documentos do e-Contínuo).
+ * Prazos, marcação nas empresas, ligação com regimes e com templates saem junto, em cascata.
+ */
+export async function excluirObrigacoes(_p: ResultadoExclusao, form: FormData): Promise<ResultadoExclusao> {
+  const s = await exigirPermissao((p) => p.obrigacoes >= 4);
+  const ids = idsDoFormulario(form.getAll("ids"));
+  if (!ids.length) return { erro: "Selecione ao menos uma obrigação.", excluidas: [], bloqueadas: [] };
+  const r = await db.transaction(async (tx) => {
+    const obrigacoes = await tx
+      .select({ id: t.obrigacoes.id, nome: t.obrigacoes.nome })
+      .from(t.obrigacoes)
+      .where(and(inArray(t.obrigacoes.id, ids), eq(t.obrigacoes.escritorioId, s.escritorioId)))
+      .for("update");
+    const vinculos = await contarVinculosObrigacoes(obrigacoes.map((o) => o.id), tx);
+    const livres: typeof obrigacoes = [];
+    const bloqueadas: { id: number; nome: string; motivos: string[] }[] = [];
+    for (const o of obrigacoes) {
+      const motivos = descreverVinculosObrigacao(vinculos.get(o.id) ?? {});
+      if (motivos.length) bloqueadas.push({ ...o, motivos });
+      else livres.push(o);
+    }
+    if (livres.length) await tx.delete(t.obrigacoes).where(and(inArray(t.obrigacoes.id, livres.map((o) => o.id)), eq(t.obrigacoes.escritorioId, s.escritorioId)));
+    return { excluidas: livres.map((o) => o.nome), bloqueadas };
+  });
+  revalidatePath("/obrigacoes");
+  revalidatePath("/grupos");
+  if (form.get("voltar") === "1" && r.excluidas.length) redirect("/obrigacoes");
+  return r;
+}
 
 const mesSchema = z.string().transform((v, ctx) => {
   if (v === "nao_tem") return { tipo: "nao_tem" as const, dia: null };
