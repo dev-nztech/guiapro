@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db, t } from "@/db";
 import { exigirPermissao } from "@/data/sessao";
+import { condEmpresasRestritas } from "@/data/empresas";
 import { limparDocumento } from "@/lib/formato";
 import { GRUPO_PADRAO } from "@/data/grupos";
 import { contarVinculosEmpresas } from "@/data/vinculos-empresa";
@@ -147,7 +148,8 @@ export async function salvarEmpresa(_prev: EstadoForm, form: FormData): Promise<
     await db.transaction(async (tx) => {
       let empId = id;
       if (empId) {
-        const [res] = await tx.update(t.empresas).set(valores).where(and(eq(t.empresas.id, empId), eq(t.empresas.escritorioId, s.escritorioId)));
+        // filtros forçados: quem não pode abrir a empresa também não pode alterá-la mandando o id no formulário
+        const [res] = await tx.update(t.empresas).set(valores).where(and(eq(t.empresas.id, empId), eq(t.empresas.escritorioId, s.escritorioId), condEmpresasRestritas(s)));
         if ((res as unknown as { affectedRows: number }).affectedRows === 0) throw new Error("NAO_ENCONTRADA");
       } else {
         const [res] = await tx.insert(t.empresas).values({ ...valores, escritorioId: s.escritorioId });

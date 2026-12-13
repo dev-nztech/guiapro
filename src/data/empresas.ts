@@ -88,7 +88,8 @@ export async function obterEmpresa(s: Sessao, id: number) {
   const [e] = await db
     .select()
     .from(t.empresas)
-    .where(and(eq(t.empresas.id, id), eq(t.empresas.escritorioId, s.escritorioId)))
+    // os filtros forçados (grupo/tag) valem também na ficha, não só na lista: trocar o id na URL não fura a restrição
+    .where(and(eq(t.empresas.id, id), eq(t.empresas.escritorioId, s.escritorioId), condEmpresasRestritas(s)))
     .limit(1);
   if (!e) return null;
   const [obrigs, resps, tagsEmp] = await Promise.all([

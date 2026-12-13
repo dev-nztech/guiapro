@@ -1,11 +1,14 @@
 import { exigirSessao } from "@/data/sessao";
+import { verificarInstalacao } from "@/data/instalacao";
 import { dumpSql } from "@/lib/backup";
 
 export const dynamic = "force-dynamic";
 
+/** O dump leva o banco inteiro (todos os escritórios): só admin e só com um escritório. */
 export async function GET() {
   const s = await exigirSessao();
-  if (!s.perm.configuracoes) return new Response("Sem acesso", { status: 403 });
+  const { msg } = await verificarInstalacao(s);
+  if (msg) return new Response(msg, { status: 403 });
   const enc = new TextEncoder();
   const it = dumpSql();
   const corpo = new ReadableStream<Uint8Array>({

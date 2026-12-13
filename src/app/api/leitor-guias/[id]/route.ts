@@ -1,13 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { and, eq } from "drizzle-orm";
-import { auth } from "@/auth";
 import { db, t } from "@/db";
+import { exigirSessao } from "@/data/sessao";
 import { caminhoAbsoluto } from "@/lib/arquivos";
 
+/** PDF lido pelo Leitor de guias: usuário ativo e no horário (mesma regra da tela do Leitor). */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const sessao = await auth();
-  const escritorioId = Number((sessao?.user as unknown as { escritorioId?: number } | undefined)?.escritorioId);
-  if (!escritorioId) return new Response("Não autenticado", { status: 401 });
+  const { escritorioId } = await exigirSessao();
   const [l] = await db
     .select({ caminho: t.leiturasGuia.arquivoPath, nome: t.leiturasGuia.nomeOriginal, status: t.leiturasGuia.status })
     .from(t.leiturasGuia)

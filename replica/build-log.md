@@ -332,3 +332,19 @@ Não testado: o vigia executando um pedido de verdade (precisa do cron do servid
   Entradas e recusas no log de acessos ("Microsoft ...").
 - Login separado em `page.tsx` (servidor) + `form.tsx` (botão "Entrar com Microsoft"); ficha do usuário → "Conta
   Microsoft" (desvincular).
+
+## Rodada 026: teste de invasão (pentest) e correções (13/12/2026)
+
+- Análise local (código + testes sem login no localhost; produção não foi tocada). Sem achados graves: todas as
+  gravações e downloads filtram por escritório, consultas parametrizadas (sem SQL injection), nenhum segredo no código
+  nem no histórico do git, rotas internas redirecionam para o login, força bruta e IP real ok.
+- Corrigido (A): `/api/anexos/[id]`, `/api/empresa-arquivos/[id]` e `/api/leitor-guias/[id]` usavam só o JWT; agora
+  `exigirSessao` (usuário inativo/fora do horário perde o acesso na hora). Anexo de demanda respeita
+  `condVisibilidade`; arquivo da empresa respeita `condEmpresasRestritas`.
+- Corrigido (B): `obterEmpresa` e o UPDATE de `salvarEmpresa` aplicam os filtros forçados (grupo/tag): trocar o id na
+  URL ou no formulário não abre nem altera empresa fora da restrição.
+- Corrigido (C): backup do banco/arquivos e a tela Armazenamento (inclusive mover órfãos) enxergam a instalação
+  inteira; agora só `papel = admin` e só com um único escritório no banco (`src/lib/instalacao.ts` + teste,
+  `src/data/instalacao.ts`). Com mais escritórios, o backup é feito no servidor.
+- Pendentes (baixo): link `/g/[token]` sem validade; `npm audit` aponta zod (memória) e postcss dentro do Next (só
+  build), a corrigir numa atualização planejada; Leitor de guias usa só sessão (sem permissão própria).

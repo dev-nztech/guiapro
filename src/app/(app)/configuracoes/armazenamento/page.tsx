@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Database, FolderArchive } from "lucide-react";
+import { verificarInstalacao } from "@/data/instalacao";
 import { exigirPermissao } from "@/data/sessao";
 import { caminhosReferenciados, listarArquivosDisco, usoBanco } from "@/lib/backup";
 import { botaoClasses } from "@/components/ui/button";
@@ -10,7 +11,19 @@ export const metadata = { title: "Armazenamento e backup" };
 const tamanho = (b: number) => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(2)} GB` : b >= 1024 ** 2 ? `${(b / 1024 ** 2).toFixed(1)} MB` : `${Math.ceil(b / 1024)} KB`);
 
 export default async function ArmazenamentoPage() {
-  await exigirPermissao((p) => p.configuracoes);
+  const s = await exigirPermissao((p) => p.configuracoes);
+  // tudo nesta tela (números, backup, órfãos) é da instalação inteira, não só do escritório
+  const { msg } = await verificarInstalacao(s);
+  if (msg)
+    return (
+      <div className="max-w-5xl space-y-4">
+        <div>
+          <Link href="/configuracoes" className="text-sm text-link hover:underline">‹ Configurações</Link>
+          <h1 className="text-lg font-semibold">Armazenamento e backup</h1>
+        </div>
+        <p className="rounded-lg bg-surface p-5 text-sm text-text-muted shadow-sm">{msg}</p>
+      </div>
+    );
   let erroDisco: string | null = null;
   const [disco, refs, banco] = await Promise.all([
     listarArquivosDisco().catch((e) => { erroDisco = (e as Error).message; return []; }),
