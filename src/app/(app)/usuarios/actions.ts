@@ -37,6 +37,18 @@ const usuarioSchema = z.object({
   p_relatorios: bool,
 });
 
+/** Desfaz o vínculo com a conta Microsoft: no próximo login com Microsoft o vínculo é refeito pelo e-mail. */
+export async function desvincularMicrosoft(_p: Estado, form: FormData): Promise<Estado> {
+  const s = await exigirPermissao((p) => p.usuarios);
+  const id = Number(form.get("id"));
+  const [alvo] = await db.select({ papel: t.usuarios.papel, email: t.usuarios.email }).from(t.usuarios).where(and(eq(t.usuarios.id, id), eq(t.usuarios.escritorioId, s.escritorioId))).limit(1);
+  if (!alvo) return { msg: "Usuário não encontrado." };
+  if (alvo.papel === "admin" && s.papel !== "admin") return { msg: "Só um administrador pode alterar outro administrador." };
+  await db.update(t.usuarios).set({ azureOid: null }).where(and(eq(t.usuarios.id, id), eq(t.usuarios.escritorioId, s.escritorioId)));
+  revalidatePath(`/usuarios/${id}`);
+  return { ok: true, msg: "Conta Microsoft desvinculada." };
+}
+
 export async function salvarUsuario(_p: Estado, form: FormData): Promise<Estado> {
   const s = await exigirPermissao((p) => p.usuarios);
   const bruto = Object.fromEntries(form.entries());

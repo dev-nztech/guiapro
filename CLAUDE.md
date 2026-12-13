@@ -47,7 +47,7 @@ npm run seed         # dados iniciais
   administrador, e registre: `INSERT INTO migracoes (nome) VALUES ('NNN_nome');`. Alternativa no terminal, só para
   aquela execução: definir `DATABASE_USER`/`DATABASE_PASSWORD` de um admin nas variáveis do terminal (elas têm
   prioridade sobre o `.env.local`) e rodar `npm run migrar`. Nunca grave senha em arquivo.
-- Migrações só **acrescentam** (não apagam dados). Última aplicada no local: **020_empresa_grupos**.
+- Migrações só **acrescentam** (não apagam dados). Última aplicada no local: **021_login_microsoft**.
 - No Workbench, **nunca leia a aba "SQL File 10"**.
 
 ## Produção

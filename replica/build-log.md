@@ -309,4 +309,26 @@ Não testado: o vigia executando um pedido de verdade (precisa do cron do servid
 - Código comum: `src/lib/exclusao.ts` (tipos, textos, `descreverContagens`, `idsDoFormulario`),
   `src/data/exclusao.ts` (`contarPorConsultas`) e `src/components/exclusao.tsx` (`ListaComExclusao`,
   `BotaoModoExclusao`, `BarraExclusao`, `SelecionarItem`, `SelecionarTodas`, `ExcluirItem`). Para outro cadastro:
-  definir vínculos em `src/lib/vinculos-*.ts`, consultas em `src/data/vinculos-*.ts` e uma ação no mesmo molde. A antiga "Excluir definitivamente" (empresa inativa, apaga tudo) continua.
+  definir vínculos em `src/lib/vinculos-*.ts`, consultas em `src/data/vinculos-*.ts` e uma ação no mesmo molde.
+- A antiga "Excluir definitivamente" (empresa inativa, apaga tudo) continua na ficha da empresa.
+
+## Rodada 025: integração Microsoft 365, login com a conta Microsoft (13/12/2026)
+
+- Escopo fechado com o Rafael: só login; senha continua para todos; sem trava por grupo do Azure; configuração numa tela
+  do sistema (nada em variável de ambiente). Só usuários do escritório (o portal dos clientes tem login próprio).
+- Migração `021_login_microsoft`: `usuarios.azure_oid` (único) e tabela `microsoft365` por escritório (tenant, client id,
+  segredo cifrado com `cifrar()`, 4 últimos caracteres, vencimento do segredo, modo desligado/cadastrados/automatico,
+  testado_em). Locatário único entre escritórios.
+- Tela Sistema → **Microsoft 365** (`/microsoft365`, perm. configurações): credenciais, "Testar conexão" (token
+  client_credentials no Azure, erros AADSTS traduzidos), aviso de segredo vencendo (30 dias), passo a passo do registro
+  no Azure com a URL de retorno `<APP_URL>/api/auth/callback/microsoft-<escritorioId>`, remover integração.
+- `src/auth.ts` usa inicialização preguiçosa do Auth.js: um provedor `microsoft-<escritorioId>` por integração ligada,
+  lido do banco por `integracoesMicrosoft()` (cache de 60 s, limpo ao salvar; sem a tabela, só o login por senha).
+  Escopo pedido: `openid profile email`.
+- Regra em `src/lib/login-microsoft.ts` (+ teste): locatário do token tem de ser o da integração; conta já vinculada
+  (oid) entra; senão vincula pelo e-mail (UPN/e-mail) se o usuário for do escritório, ativo e sem outra conta; senão,
+  no modo automático, cria usuário Contador (permissões padrão do tipo, sem departamentos/tags, senha aleatória);
+  convidados #EXT# nunca são criados. Janela de horário vale; o 2FA do GuiaPro não é pedido (o MFA é o da Microsoft).
+  Entradas e recusas no log de acessos ("Microsoft ...").
+- Login separado em `page.tsx` (servidor) + `form.tsx` (botão "Entrar com Microsoft"); ficha do usuário → "Conta
+  Microsoft" (desvincular).

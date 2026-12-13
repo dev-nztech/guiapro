@@ -37,6 +37,8 @@ export const usuarios = mysqlTable("usuarios", {
   nome: varchar("nome", { length: 120 }).notNull(),
   email: varchar("email", { length: 190 }).notNull(),
   senhaHash: varchar("senha_hash", { length: 100 }).notNull(),
+  /** conta Microsoft (Entra ID) vinculada: gravada no primeiro login com Microsoft */
+  azureOid: varchar("azure_oid", { length: 64 }),
   papel: mysqlEnum("papel", ["admin", "colaborador"]).notNull().default("colaborador"),
   tipo: mysqlEnum("tipo", ["socio", "contador", "gerente", "analista", "assistente", "auxiliar"]).notNull().default("analista"),
   podeDispensar: mysqlEnum("pode_dispensar", ["nao", "sim", "sim_justificativa", "massa"]).notNull().default("nao"),
@@ -761,6 +763,20 @@ export const whatsappConta = mysqlTable("whatsapp_conta", {
   updatedAt: atualizadoEm(),
   testadoEm: datetime("testado_em", { mode: "date", fsp: 3 }),
   numeroExibicao: varchar("numero_exibicao", { length: 40 }),
+});
+
+/** Integração com Microsoft 365: aplicativo do Azure (Entra ID) usado no login da equipe. */
+export const microsoft365 = mysqlTable("microsoft365", {
+  escritorioId: fk("escritorio_id").primaryKey(),
+  tenantId: varchar("tenant_id", { length: 64 }).notNull(),
+  clientId: varchar("client_id", { length: 64 }).notNull(),
+  segredoCifrado: varchar("segredo_cifrado", { length: 600 }).notNull(),
+  segredoFinal: varchar("segredo_final", { length: 4 }).notNull(),
+  segredoVence: date("segredo_vence", { mode: "string" }),
+  modo: mysqlEnum("modo", ["desligado", "cadastrados", "automatico"]).notNull().default("desligado"),
+  testadoEm: datetime("testado_em", { mode: "date", fsp: 3 }),
+  atualizadoPor: fk("atualizado_por"),
+  updatedAt: atualizadoEm(),
 });
 
 export const whatsappModelos = mysqlTable(

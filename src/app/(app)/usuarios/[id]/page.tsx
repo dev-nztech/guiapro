@@ -4,6 +4,9 @@ import { exigirPermissao } from "@/data/sessao";
 import { acoesDoUsuario, listarUsuarios, logsDoUsuario, obterUsuario, opcoesRestricao } from "@/data/usuarios";
 import { UsuarioForm } from "../form";
 import { CopiarPermissoes } from "../copiar";
+import { ContaMicrosoft } from "../microsoft";
+import { and, eq } from "drizzle-orm";
+import { db, t } from "@/db";
 
 const dataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
 const rotuloLog: Record<string, string> = {
@@ -36,11 +39,16 @@ export default async function EditarUsuarioPage({ params, searchParams }: { para
 }
 
 async function Dados({ s, u }: { s: Awaited<ReturnType<typeof exigirPermissao>>; u: NonNullable<Awaited<ReturnType<typeof obterUsuario>>> }) {
-  const [opcoes, todos] = await Promise.all([opcoesRestricao(s), listarUsuarios(s)]);
+  const [opcoes, todos, [ms]] = await Promise.all([
+    opcoesRestricao(s),
+    listarUsuarios(s),
+    db.select({ oid: t.usuarios.azureOid }).from(t.usuarios).where(and(eq(t.usuarios.id, u.id), eq(t.usuarios.escritorioId, s.escritorioId))).limit(1),
+  ]);
   return (
     <>
       {u.papel !== "admin" && <CopiarPermissoes para={u.id} usuarios={todos.filter((x) => x.id !== u.id && x.ativo).map((x) => ({ id: x.id, nome: x.nome }))} />}
       <UsuarioForm inicial={u} opcoes={opcoes} />
+      <ContaMicrosoft id={u.id} vinculada={Boolean(ms?.oid)} />
     </>
   );
 }

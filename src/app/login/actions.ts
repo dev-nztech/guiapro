@@ -1,6 +1,8 @@
 "use server";
 import { AuthError } from "next-auth";
-import { signIn } from "@/auth";
+import { redirect } from "next/navigation";
+import { PREFIXO_MICROSOFT, signIn } from "@/auth";
+import { integracoesMicrosoft } from "@/data/login-microsoft";
 
 export type EstadoLogin = { erro?: string; pedirCodigo?: boolean } | null;
 
@@ -10,6 +12,13 @@ const mensagens: Record<string, EstadoLogin> = {
   bloqueado: { erro: "Muitas tentativas erradas. Por segurança, o acesso foi bloqueado por 15 minutos." },
   fora_do_horario: { erro: "Seu usuário não tem acesso neste dia ou horário. Fale com o administrador." },
 };
+
+/** Vai para a tela de login da Microsoft do escritório; a volta passa por resolverLoginMicrosoft (src/data/login-microsoft.ts). */
+export async function entrarComMicrosoft(escritorioId: number) {
+  const ligada = (await integracoesMicrosoft()).some((i) => i.escritorioId === escritorioId);
+  if (!ligada) redirect("/login?erro=nao_habilitado");
+  await signIn(`${PREFIXO_MICROSOFT}${escritorioId}`, { redirectTo: "/entregas" });
+}
 
 export async function entrar(_prev: EstadoLogin, form: FormData): Promise<EstadoLogin> {
   try {
